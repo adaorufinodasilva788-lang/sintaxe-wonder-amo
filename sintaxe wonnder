@@ -1,0 +1,3357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SINTAXE WONDER - Aventura Gramatical (IFMA)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    body {
+      font-family: 'Nunito', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #1e1b4b;
+    }
+    h1, h2, h3, .font-wonder {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+    .wonder-text-shadow {
+      text-shadow: 0 4px 0 #1e1b4b, 0 6px 12px rgba(0,0,0,0.35);
+    }
+    .wonder-title-stroke {
+      -webkit-text-stroke: 2px #1e1b4b;
+      text-shadow: 0 5px 0 #1e1b4b, 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .btn-wonder {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.45);
+    }
+    .btn-wonder:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+    .btn-wonder:active {
+      transform: translateY(4px) scale(0.98);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.45);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.8)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 18px rgba(236, 72, 153, 0.95)); transform: scale(1.07); }
+    }
+    @keyframes rainbowBg {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+    .animate-wonder-pulse {
+      animation: pulseGlow 1.8s ease-in-out infinite;
+    }
+    .wonder-rainbow {
+      background: linear-gradient(270deg, #ff3b7f, #ffbe0b, #00f5d4, #8338ec, #3a86ff);
+      background-size: 400% 400%;
+      animation: rainbowBg 4s ease infinite;
+    }
+    .char-card {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .char-card:hover {
+      transform: translateY(-4px) scale(1.03);
+    }
+    .char-card-selected {
+      transform: translateY(-6px) scale(1.06) !important;
+      border-color: #facc15 !important;
+      box-shadow: 0 0 0 4px #1e1b4b, 0 0 28px rgba(250, 204, 21, 0.95) !important;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.7);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(79, 70, 229, 0.95);
+    }
+  </style>
+</head>
+<body class="w-screen h-screen overflow-hidden flex flex-col">
+
+  <!-- ========================================================= -->
+  <!-- 1. TELA INICIAL VIBRANTE (START SCREEN)                   -->
+  <!-- ========================================================= -->
+  <div id="screen-start" class="relative w-full h-full flex flex-col items-center justify-between p-4 sm:p-6 overflow-y-auto">
+    <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Top Bar: IFMA Badge & Audio Toggle -->
+    <div class="relative z-10 w-full max-w-5xl flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-white/90 backdrop-blur-md border-2 border-emerald-600 rounded-full px-4 py-1.5 shadow-md flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>
+        <span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span>
+        <span class="text-xs sm:text-sm font-extrabold text-slate-800 tracking-wide">IFMA • Língua Portuguesa • 2º Ano EM</span>
+      </div>
+
+      <button onclick="SoundEngine.toggleMute()" id="btn-audio-start" class="btn-wonder bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-4 py-2 rounded-full border-2 border-slate-900 flex items-center gap-2 text-sm">
+        <span id="audio-icon-start">🔊</span>
+        <span id="audio-label-start">Som: Ligado</span>
+      </button>
+    </div>
+
+    <!-- Center Hero Title & Player Setup -->
+    <div class="relative z-10 flex flex-col items-center text-center my-auto max-w-3xl w-full py-2">
+      <!-- Emblem + Wonder Flower -->
+      <div class="flex items-center justify-center gap-4 mb-1 animate-float">
+        <span class="text-5xl sm:text-6xl drop-shadow-lg">🍄</span>
+        <svg class="w-16 h-16 sm:w-20 sm:h-20 animate-wonder-pulse" viewBox="0 0 100 100">
+          <g transform="translate(50,50)">
+            <circle cx="0" cy="-24" r="14" fill="#38bdf8" stroke="#1e1b4b" stroke-width="3"/>
+            <circle cx="23" cy="-7" r="14" fill="#f472b6" stroke="#1e1b4b" stroke-width="3"/>
+            <circle cx="14" cy="20" r="14" fill="#a78bfa" stroke="#1e1b4b" stroke-width="3"/>
+            <circle cx="-14" cy="20" r="14" fill="#34d399" stroke="#1e1b4b" stroke-width="3"/>
+            <circle cx="-23" cy="-7" r="14" fill="#fb923c" stroke="#1e1b4b" stroke-width="3"/>
+            <circle cx="0" cy="0" r="16" fill="#fde047" stroke="#1e1b4b" stroke-width="3.5"/>
+            <ellipse cx="-5" cy="-3" rx="2.5" ry="5" fill="#1e1b4b"/>
+            <ellipse cx="5" cy="-3" rx="2.5" ry="5" fill="#1e1b4b"/>
+            <path d="M-5 5 Q0 10 5 5" fill="none" stroke="#1e1b4b" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <span class="text-5xl sm:text-6xl drop-shadow-lg">⭐</span>
+      </div>
+
+      <div class="inline-block bg-pink-500 text-white font-wonder text-xs sm:text-sm uppercase tracking-widest px-4 py-1 rounded-full border-2 border-slate-900 shadow mb-1">
+        ✨ Aventura Gramatical Interativa ✨
+      </div>
+
+      <h1 class="font-wonder text-5xl sm:text-7xl font-bold tracking-tight text-yellow-300 wonder-title-stroke leading-none mb-2">
+        SINTAXE <span class="text-cyan-300">WONDER</span>
+      </h1>
+      <p class="text-white font-extrabold text-sm sm:text-lg wonder-text-shadow max-w-xl mb-4">
+        Escolha seu herói favorito, salte entre plataformas, ative as Flores Wonder 🌸 e domine a Sintaxe da Língua Portuguesa!
+      </p>
+
+      <!-- Game Mode Selector Card -->
+      <div class="bg-white/95 backdrop-blur-md border-4 border-slate-900 rounded-3xl p-4 sm:p-5 shadow-2xl w-full max-w-xl mb-4">
+        <div class="text-xs font-black uppercase tracking-wider text-indigo-600 mb-2">Selecione o Modo de Partida</div>
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <button id="mode-1p" onclick="GameState.setMode(1)" class="py-2.5 px-3 rounded-2xl border-3 border-slate-900 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 bg-emerald-400 text-slate-900 shadow-md transition">
+            <span>🎮</span> 1 Jogador
+          </button>
+          <button id="mode-2p" onclick="GameState.setMode(2)" class="py-2.5 px-3 rounded-2xl border-3 border-slate-900 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            <span>⚔️</span> 2 Jogadores (Turnos)
+          </button>
+        </div>
+
+        <!-- Player Names Inputs -->
+        <div id="player-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Nome do Jogador 1</label>
+            <input id="input-p1" type="text" maxlength="16" value="Jogador 1" placeholder="Nome do Jogador 1"
+              class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none font-bold text-slate-800 text-sm" />
+          </div>
+          <div id="p2-input-wrapper" class="hidden">
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Nome do Jogador 2</label>
+            <input id="input-p2" type="text" maxlength="16" value="Jogador 2" placeholder="Nome do Jogador 2"
+              class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-pink-600 focus:outline-none font-bold text-slate-800 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-2xl">
+        <button onclick="UI.openCharacterSelect()" class="btn-wonder w-full sm:w-auto flex-1 bg-gradient-to-b from-lime-400 to-emerald-500 text-slate-950 font-wonder text-2xl font-bold py-4 px-8 rounded-3xl border-4 border-slate-900 flex items-center justify-center gap-3">
+          <span>▶️</span> JOGAR AGORA
+        </button>
+
+        <button onclick="UI.openModal('modal-study')" class="btn-wonder w-full sm:w-auto bg-gradient-to-b from-sky-400 to-blue-600 text-white font-wonder text-lg font-bold py-4 px-5 rounded-3xl border-4 border-slate-900 flex items-center justify-center gap-2">
+          <span>📚</span> CONTEÚDOS
+        </button>
+
+        <button onclick="UI.openModal('modal-howto')" class="btn-wonder w-full sm:w-auto bg-gradient-to-b from-amber-300 to-orange-500 text-slate-950 font-wonder text-lg font-bold py-4 px-5 rounded-3xl border-4 border-slate-900 flex items-center justify-center gap-2">
+          <span>❓</span> COMO JOGAR
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer Credits -->
+    <div class="relative z-10 text-center text-white/90 text-xs font-bold drop-shadow">
+      Projeto Escolar • Língua Portuguesa (Sintaxe) • Instituto Federal do Maranhão (IFMA)
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1.5 TELA DE SELEÇÃO DE PERSONAGENS (7 HERÓIS ANIMADOS)    -->
+  <!-- ========================================================= -->
+  <div id="screen-charselect" class="hidden relative w-full h-full flex flex-col bg-gradient-to-b from-indigo-900 via-purple-800 to-pink-700 text-white overflow-hidden">
+    <!-- Top Header -->
+    <div class="z-10 bg-slate-950/75 backdrop-blur-md px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 border-b-4 border-yellow-400">
+      <div class="flex items-center gap-3">
+        <button onclick="UI.showScreen('screen-start')" class="bg-slate-700 hover:bg-slate-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm border border-slate-500">
+          ⬅️ Voltar
+        </button>
+        <div>
+          <span class="text-[11px] font-black uppercase tracking-widest text-yellow-300 block leading-none">Prepare-se para a Aventura</span>
+          <h2 class="font-wonder text-xl sm:text-3xl text-white leading-tight">ESCOLHA SEU PERSONAGEM</h2>
+        </div>
+      </div>
+
+      <!-- 2P Selector Tabs (Shown when 2-Player mode is selected) -->
+      <div id="charselect-player-tabs" class="hidden flex items-center gap-2 bg-slate-900 p-1.5 rounded-2xl border-2 border-slate-700">
+        <button id="cs-tab-p1" onclick="CharacterSelectUI.setSelectingFor(0)" class="px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm bg-red-500 text-white shadow">
+          🎮 Jogador 1
+        </button>
+        <button id="cs-tab-p2" onclick="CharacterSelectUI.setSelectingFor(1)" class="px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-300">
+          🌸 Jogador 2
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Character Grid & Detail Preview -->
+    <div class="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 overflow-y-auto flex flex-col justify-between gap-4">
+      <!-- 7 Characters Cards Grid -->
+      <div id="char-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-3.5 pt-2">
+        <!-- Populated dynamically with live animated Sprite Canvases -->
+      </div>
+
+      <!-- Selected Character Spotlight Banner + Confirm Button -->
+      <div class="bg-white/95 text-slate-900 border-4 border-slate-950 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4 w-full md:w-auto">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-sky-200 to-emerald-200 border-3 border-slate-900 flex items-center justify-center shrink-0 shadow-inner">
+            <canvas id="spotlight-char-canvas" width="96" height="96"></canvas>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="spotlight-player-label" class="bg-indigo-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">JOGADOR 1</span>
+              <span id="spotlight-trait-badge" class="bg-amber-300 text-slate-950 text-xs font-black px-2.5 py-0.5 rounded-full border border-slate-900">Habilidade Especial</span>
+            </div>
+            <h3 id="spotlight-char-name" class="font-wonder text-2xl sm:text-3xl text-slate-950 leading-none mb-1">Mario</h3>
+            <p id="spotlight-char-desc" class="text-xs sm:text-sm font-bold text-slate-700 max-w-lg">
+              O herói equilibrado do Reino Cogumelo! Salta com punho erguido e brilhos dourados.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto shrink-0">
+          <!-- Preview Animation State Switcher -->
+          <div class="flex items-center gap-1 bg-slate-200 p-1 rounded-2xl border-2 border-slate-400">
+            <button onclick="CharacterSelectUI.setPreviewAnim('idle')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-sm">Parado</button>
+            <button onclick="CharacterSelectUI.setPreviewAnim('run')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-white/70">Correndo</button>
+            <button onclick="CharacterSelectUI.setPreviewAnim('jump')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-white/70">Pulando</button>
+            <button onclick="CharacterSelectUI.setPreviewAnim('celebrate')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-white/70">Vitória</button>
+          </div>
+
+          <button onclick="CharacterSelectUI.confirmSelection()" class="btn-wonder w-full sm:w-auto bg-gradient-to-b from-lime-400 to-emerald-500 text-slate-950 font-wonder text-xl sm:text-2xl font-bold py-3.5 px-8 rounded-2xl border-4 border-slate-950 flex items-center justify-center gap-2">
+            <span>✅</span> CONFIRMAR
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. MAPA DOS MUNDOS (OVERWORLD INTERATIVO)                 -->
+  <!-- ========================================================= -->
+  <div id="screen-map" class="hidden relative w-full h-full flex flex-col bg-gradient-to-b from-sky-400 via-sky-300 to-emerald-300 overflow-hidden">
+    <!-- Top HUD -->
+    <div class="z-20 bg-slate-900/90 text-white px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-4 border-amber-400 shadow-lg">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="UI.showScreen('screen-start')" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm border border-slate-500">
+          🏠 Início
+        </button>
+        <button onclick="UI.openCharacterSelect()" class="bg-purple-700 hover:bg-purple-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm border border-purple-400">
+          🎭 Trocar Herói
+        </button>
+        <h2 class="font-wonder text-lg sm:text-2xl text-yellow-300 tracking-wide hidden md:block">MAPA DO REINO DA SINTAXE</h2>
+      </div>
+
+      <!-- Scores & Turn Indicator -->
+      <div id="map-scoreboard" class="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm font-extrabold">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="UI.openModal('modal-study')" class="btn-wonder bg-sky-500 hover:bg-sky-400 text-white font-extrabold px-3 py-1.5 rounded-xl border-2 border-slate-950 text-xs sm:text-sm flex items-center gap-1">
+          <span>📚</span> Estudar Sintaxe
+        </button>
+        <button onclick="SoundEngine.toggleMute()" class="btn-wonder bg-amber-400 text-slate-900 font-extrabold px-3 py-1.5 rounded-xl border-2 border-slate-950 text-xs sm:text-sm">
+          <span class="audio-icon-sync">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive World Map Area -->
+    <div class="relative flex-1 w-full overflow-y-auto flex items-center justify-center p-4">
+      <svg class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1200 700">
+        <circle cx="150" cy="120" r="60" fill="white" opacity="0.55"/>
+        <circle cx="200" cy="110" r="75" fill="white" opacity="0.55"/>
+        <circle cx="260" cy="125" r="55" fill="white" opacity="0.55"/>
+
+        <circle cx="900" cy="100" r="65" fill="white" opacity="0.5"/>
+        <circle cx="960" cy="95" r="80" fill="white" opacity="0.5"/>
+        <circle cx="1020" cy="110" r="55" fill="white" opacity="0.5"/>
+
+        <path d="M-50 700 Q200 380 480 700 Z" fill="#22c55e" opacity="0.6"/>
+        <path d="M350 700 Q650 320 950 700 Z" fill="#16a34a" opacity="0.55"/>
+        <path d="M750 700 Q1050 350 1300 700 Z" fill="#15803d" opacity="0.6"/>
+      </svg>
+
+      <!-- Path & World Nodes Container -->
+      <div class="relative z-10 w-full max-w-5xl bg-white/85 backdrop-blur-md border-4 border-slate-900 rounded-3xl p-5 sm:p-8 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b-2 border-slate-200 pb-4">
+          <div class="flex items-center gap-3">
+            <!-- Animated Selected Character Avatar on Map -->
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-b from-sky-200 to-emerald-200 border-3 border-slate-900 flex items-center justify-center shrink-0 shadow">
+              <canvas id="map-hero-canvas" width="64" height="64"></canvas>
+            </div>
+            <div>
+              <span id="map-hero-subtitle" class="text-xs font-black uppercase tracking-wider text-pink-600">Herói Ativo: Mario</span>
+              <h3 class="font-wonder text-2xl sm:text-3xl text-slate-900">Mundos da Jornada Sintática</h3>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-1.5 text-xs sm:text-sm font-extrabold text-amber-900">
+              🌸 Sementes Wonder: <span id="hud-seeds">0</span> / 4
+            </div>
+            <button onclick="GameState.unlockAllDemo()" title="Desbloquear todos os mundos para apresentação escolar" class="bg-purple-100 hover:bg-purple-200 border-2 border-purple-400 text-purple-900 font-extrabold px-3 py-1.5 rounded-2xl text-xs">
+              🔓 Modo Apresentação
+            </button>
+          </div>
+        </div>
+
+        <!-- World Cards Grid with Connecting Progression -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <!-- WORLD 1 -->
+          <div id="card-world-0" class="relative rounded-3xl border-4 border-slate-900 bg-gradient-to-b from-emerald-300 to-green-500 p-4 flex flex-col justify-between shadow-lg transition transform hover:-translate-y-1">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-slate-900 text-white text-xs font-black px-2.5 py-1 rounded-full">MUNDO 1 • INICIAL</span>
+                <span id="status-world-0" class="text-xl">⭐</span>
+              </div>
+              <div class="text-4xl mb-2">🌳🍄</div>
+              <h4 class="font-wonder text-xl text-slate-950 leading-tight mb-1">Vale do Sujeito e Predicado</h4>
+              <p class="text-xs font-bold text-slate-900/90 mb-3">
+                Identifique tipos de sujeito, predicado e transitividade verbal entre colinas ensolaradas.
+              </p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-xs font-black text-slate-950 bg-white/60 rounded-xl px-3 py-1.5 mb-3">
+                <span>Desafios: 4 + 🌸</span>
+                <span id="seed-world-0">Semente: ❌</span>
+              </div>
+              <button onclick="LevelEngine.startLevel(0)" class="btn-wonder w-full bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-wonder text-lg font-bold py-2.5 rounded-2xl border-3 border-slate-900">
+                ENTRAR NA FASE
+              </button>
+            </div>
+          </div>
+
+          <!-- WORLD 2 -->
+          <div id="card-world-1" class="relative rounded-3xl border-4 border-slate-900 bg-gradient-to-b from-purple-400 to-indigo-600 p-4 flex flex-col justify-between shadow-lg transition transform hover:-translate-y-1">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-slate-900 text-white text-xs font-black px-2.5 py-1 rounded-full">MUNDO 2 • INTERM.</span>
+                <span id="status-world-1" class="text-xl">🔒</span>
+              </div>
+              <div class="text-4xl mb-2">💎🦇</div>
+              <h4 class="font-wonder text-xl text-white leading-tight mb-1">Caverna dos Termos Integrantes</h4>
+              <p class="text-xs font-bold text-indigo-100 mb-3">
+                Domine Objetos, Complemento Nominal, Adjuntos, Aposto e Vocativo nas cavernas de cristal.
+              </p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-xs font-black text-slate-950 bg-white/80 rounded-xl px-3 py-1.5 mb-3">
+                <span>Desafios: 4 + 🌸</span>
+                <span id="seed-world-1">Semente: ❌</span>
+              </div>
+              <button id="btn-world-1" onclick="LevelEngine.startLevel(1)" class="btn-wonder w-full bg-slate-300 text-slate-600 font-wonder text-lg font-bold py-2.5 rounded-2xl border-3 border-slate-900">
+                BLOQUEADO
+              </button>
+            </div>
+          </div>
+
+          <!-- WORLD 3 -->
+          <div id="card-world-2" class="relative rounded-3xl border-4 border-slate-900 bg-gradient-to-b from-amber-300 via-orange-400 to-rose-500 p-4 flex flex-col justify-between shadow-lg transition transform hover:-translate-y-1">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-slate-900 text-white text-xs font-black px-2.5 py-1 rounded-full">MUNDO 3 • AVANÇADO</span>
+                <span id="status-world-2" class="text-xl">🔒</span>
+              </div>
+              <div class="text-4xl mb-2">☁️🌅</div>
+              <h4 class="font-wonder text-xl text-slate-950 leading-tight mb-1">Pico das Orações Compostas</h4>
+              <p class="text-xs font-bold text-slate-950/90 mb-3">
+                Analise Orações Coordenadas e Subordinadas acima das nuvens douradas ao pôr do sol.
+              </p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-xs font-black text-slate-950 bg-white/75 rounded-xl px-3 py-1.5 mb-3">
+                <span>Desafios: 4 + 🌸</span>
+                <span id="seed-world-2">Semente: ❌</span>
+              </div>
+              <button id="btn-world-2" onclick="LevelEngine.startLevel(2)" class="btn-wonder w-full bg-slate-300 text-slate-600 font-wonder text-lg font-bold py-2.5 rounded-2xl border-3 border-slate-900">
+                BLOQUEADO
+              </button>
+            </div>
+          </div>
+
+          <!-- CASTELO FINAL -->
+          <div id="card-world-3" class="relative rounded-3xl border-4 border-slate-900 bg-gradient-to-b from-slate-800 via-red-900 to-rose-950 p-4 flex flex-col justify-between shadow-lg transition transform hover:-translate-y-1">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-1 rounded-full">CASTELO FINAL</span>
+                <span id="status-world-3" class="text-xl">🔒</span>
+              </div>
+              <div class="text-4xl mb-2">🏰🔥</div>
+              <h4 class="font-wonder text-xl text-amber-300 leading-tight mb-1">Fortaleza da Sintaxe Suprema</h4>
+              <p class="text-xs font-bold text-rose-100 mb-3">
+                Enfrente o Mestre da Ambiguidade num desafio épico reunindo toda a sintaxe!
+              </p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-xs font-black text-slate-950 bg-amber-100 rounded-xl px-3 py-1.5 mb-3">
+                <span>Chefão: 3 Etapas + 🌸</span>
+                <span id="seed-world-3">Semente: ❌</span>
+              </div>
+              <button id="btn-world-3" onclick="LevelEngine.startLevel(3)" class="btn-wonder w-full bg-slate-300 text-slate-600 font-wonder text-lg font-bold py-2.5 rounded-2xl border-3 border-slate-900">
+                BLOQUEADO
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Turn Banner if Multiplayer -->
+        <div id="map-turn-banner" class="hidden mt-5 bg-indigo-600 text-white rounded-2xl p-3 border-3 border-slate-900 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🎯</span>
+            <div>
+              <div class="text-xs uppercase font-black text-indigo-200">Modo Multijogador em Turnos</div>
+              <div class="font-wonder text-lg">Próximo a jogar: <span id="map-current-player" class="text-yellow-300 underline">Jogador 1</span></div>
+            </div>
+          </div>
+          <span class="text-xs font-bold bg-indigo-800 px-3 py-1 rounded-full">Alterna a cada desafio!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3. TELA DO JOGO DE PLATAFORMA (2D CANVAS + HUD + TOUCH)   -->
+  <!-- ========================================================= -->
+  <div id="screen-game" class="hidden relative w-full h-full flex flex-col bg-slate-950 overflow-hidden">
+    <!-- Top Game HUD -->
+    <div id="game-hud" class="z-20 bg-slate-900/95 text-white px-3 py-2 flex flex-wrap items-center justify-between gap-2 border-b-4 border-yellow-400">
+      <div class="flex items-center gap-2">
+        <button onclick="LevelEngine.exitToMap()" class="bg-rose-600 hover:bg-rose-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm border border-rose-300">
+          🗺️ Mapa
+        </button>
+        <div>
+          <div id="hud-world-name" class="font-wonder text-sm sm:text-lg text-yellow-300 leading-none">Mundo 1</div>
+          <div id="hud-quest-progress" class="text-[11px] sm:text-xs font-bold text-slate-300">Blocos (?) Resolvidos: 0/4</div>
+        </div>
+      </div>
+
+      <!-- Active Player & Score Pill -->
+      <div id="hud-player-status" class="flex items-center gap-2 sm:gap-4 bg-slate-800 px-3 py-1 rounded-2xl border-2 border-slate-600 text-xs sm:text-sm font-extrabold">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Wonder Mode Indicator + Study Button -->
+      <div class="flex items-center gap-2">
+        <div id="hud-wonder-badge" class="hidden wonder-rainbow text-slate-950 font-wonder text-xs sm:text-sm font-black px-3 py-1 rounded-full border-2 border-white shadow">
+          🌸 EFEITO WONDER ATIVO! (2x Pontos)
+        </div>
+        <button onclick="LevelEngine.pauseAndStudy()" class="btn-wonder bg-sky-500 hover:bg-sky-400 text-white font-extrabold px-3 py-1.5 rounded-xl border-2 border-slate-950 text-xs sm:text-sm">
+          📚 Consulta
+        </button>
+        <button onclick="SoundEngine.toggleMute()" class="bg-amber-400 text-slate-900 font-extrabold px-2.5 py-1.5 rounded-xl text-xs sm:text-sm">
+          <span class="audio-icon-sync">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Canvas Container -->
+    <div id="canvas-wrapper" class="relative flex-1 w-full h-full overflow-hidden">
+      <canvas id="game-canvas" class="block w-full h-full"></canvas>
+
+      <!-- Floating Hint Banner -->
+      <div id="game-toast" class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full border-2 border-yellow-400 shadow-xl transition-opacity duration-300 opacity-0 z-20 text-center max-w-[90vw]">
+        Mensagem do jogo
+      </div>
+
+      <!-- Touch Controls for Mobile / Tablet / Mouse Click -->
+      <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between pointer-events-none z-20 sm:opacity-85">
+        <div class="flex items-center gap-3 pointer-events-auto">
+          <button id="touch-left" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/85 active:bg-yellow-300 border-4 border-slate-900 shadow-xl flex items-center justify-center text-2xl sm:text-3xl font-black text-slate-900">
+            ◀
+          </button>
+          <button id="touch-right" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/85 active:bg-yellow-300 border-4 border-slate-900 shadow-xl flex items-center justify-center text-2xl sm:text-3xl font-black text-slate-900">
+            ▶
+          </button>
+        </div>
+
+        <div class="pointer-events-auto">
+          <button id="touch-jump" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-b from-rose-400 to-red-600 active:from-yellow-300 active:to-amber-500 border-4 border-slate-900 shadow-xl flex items-center justify-center font-wonder text-base sm:text-lg font-bold text-white">
+            PULAR
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. MODAL DE DESAFIO DE SINTAXE (PERGUNTAS & FEEDBACK)     -->
+  <!-- ========================================================= -->
+  <div id="modal-question" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div id="question-card" class="bg-white border-4 border-slate-900 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl my-auto relative">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span id="q-badge" class="bg-amber-400 text-slate-950 font-wonder text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full border-2 border-slate-900">
+          ❓ BLOCO DE INTERROGAÇÃO
+        </span>
+        <span id="q-turn-badge" class="bg-indigo-600 text-white font-extrabold text-xs sm:text-sm px-3.5 py-1 rounded-full border-2 border-slate-900">
+          Vez de: Mario
+        </span>
+      </div>
+
+      <div id="q-topic" class="text-xs font-black uppercase tracking-wider text-indigo-600 mb-1">
+        Tema: Tipos de Sujeito
+      </div>
+
+      <h3 id="q-text" class="font-wonder text-lg sm:text-2xl text-slate-900 leading-snug mb-3">
+        Enunciado da pergunta aparece aqui...
+      </h3>
+
+      <div id="q-sentence-box" class="bg-amber-50 border-l-4 border-amber-500 rounded-r-2xl p-3.5 mb-4 text-slate-900 font-extrabold text-sm sm:text-base shadow-inner">
+        "Frase de exemplo destacada."
+      </div>
+
+      <div id="q-options" class="space-y-2.5 mb-4"></div>
+
+      <div id="q-feedback" class="hidden rounded-2xl border-3 p-4 mb-4">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span id="q-fb-icon" class="text-2xl">🎉</span>
+          <h4 id="q-fb-title" class="font-wonder text-lg sm:text-xl font-bold">Resposta Correta!</h4>
+        </div>
+        <p id="q-fb-correct" class="text-xs sm:text-sm font-black mb-1.5"></p>
+        <p id="q-fb-explanation" class="text-xs sm:text-sm font-semibold leading-relaxed"></p>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="UI.openModal('modal-study')" class="bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-2 border-sky-400">
+          📚 Consultar Guia
+        </button>
+        <button id="q-continue-btn" onclick="QuestionSystem.closeQuestionModal()" class="hidden btn-wonder bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-wonder text-base sm:text-lg font-bold px-6 py-2.5 rounded-2xl border-3 border-slate-900">
+          CONTINUAR AVENTURA ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5. MODAL EDUCATIVO: CONTEÚDOS DE SINTAXE (GUIA COMPLETO)   -->
+  <!-- ========================================================= -->
+  <div id="modal-study" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white border-4 border-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-sky-500 to-indigo-600 text-white p-4 sm:p-5 flex items-center justify-between border-b-4 border-slate-900">
+        <div>
+          <span class="text-xs font-black uppercase tracking-widest text-sky-200">Material de Apoio • IFMA 2º Ano</span>
+          <h3 class="font-wonder text-2xl sm:text-3xl">📚 Guia Completo de Sintaxe</h3>
+        </div>
+        <button onclick="UI.closeModal('modal-study')" class="btn-wonder bg-rose-500 hover:bg-rose-400 text-white font-wonder text-lg px-4 py-2 rounded-2xl border-2 border-slate-900">
+          ✖ Fechar
+        </button>
+      </div>
+
+      <div class="bg-slate-100 p-3 flex flex-wrap gap-2 border-b-2 border-slate-200">
+        <button onclick="UI.selectStudyTab(0)" id="study-tab-0" class="study-tab px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-emerald-500 text-white border-2 border-slate-900">
+          Módulo 1: Sujeito e Predicado
+        </button>
+        <button onclick="UI.selectStudyTab(1)" id="study-tab-1" class="study-tab px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-slate-700 border-2 border-slate-300">
+          Módulo 2: Termos Integrantes e Acessórios
+        </button>
+        <button onclick="UI.selectStudyTab(2)" id="study-tab-2" class="study-tab px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-slate-700 border-2 border-slate-300">
+          Módulo 3: Período Composto
+        </button>
+      </div>
+
+      <div id="study-content" class="p-4 sm:p-6 overflow-y-auto space-y-5 text-slate-800 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 6. MODAL: COMO JOGAR (REGRAS, CONTROLES E TURNOS)         -->
+  <!-- ========================================================= -->
+  <div id="modal-howto" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white border-4 border-slate-900 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 p-4 sm:p-5 flex items-center justify-between border-b-4 border-slate-900">
+        <h3 class="font-wonder text-2xl sm:text-3xl">❓ Como Jogar SINTAXE WONDER</h3>
+        <button onclick="UI.closeModal('modal-howto')" class="btn-wonder bg-slate-900 text-white font-wonder text-base px-4 py-2 rounded-2xl">
+          ✖ Fechar
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-slate-800 text-sm sm:text-base">
+        <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4">
+          <h4 class="font-wonder text-lg text-emerald-800 mb-1">1. Seleção de Personagem e Objetivo</h4>
+          <p class="font-semibold">Escolha entre <strong>Mario, Luigi, Princesa Peach, Yoshi, Toad, Princesa Daisy ou Rosalina</strong>! Percorra os 3 Mundos da Sintaxe e derrote o Chefão no <strong>Castelo Final</strong> resolvendo todos os <strong>Blocos de Interrogação (?)</strong>.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-4">
+            <h4 class="font-wonder text-lg text-sky-900 mb-1">2. Controles (PC e Celular)</h4>
+            <ul class="list-disc pl-5 space-y-1 font-semibold text-sm">
+              <li><strong>Andar / Correr:</strong> Setas ⬅️ ➡️ ou teclas <strong>A / D</strong> (mantenha pressionado para acelerar!).</li>
+              <li><strong>Pular:</strong> Barra de <strong>Espaço</strong>, seta ⬆️ ou tecla <strong>W</strong>.</li>
+              <li><strong>Celular/Tablet:</strong> Use os botões virtuais ergonômicos na tela.</li>
+            </ul>
+          </div>
+
+          <div class="bg-pink-50 border-2 border-pink-400 rounded-2xl p-4">
+            <h4 class="font-wonder text-lg text-pink-900 mb-1">3. Elementos Especiais</h4>
+            <ul class="list-disc pl-5 space-y-1 font-semibold text-sm">
+              <li><strong>Bloco (?):</strong> Bata por baixo ou encoste para abrir um desafio de sintaxe (+15 moedas).</li>
+              <li><strong>Flor Wonder 🌸:</strong> Ativa o <em>Efeito Wonder</em> (muda o cenário e lança um desafio surpresa valendo o dobro + 1 Semente Wonder!).</li>
+              <li><strong>Erros Gramaticais 👾:</strong> Pule sobre eles para derrotá-los ou desvie!</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50 border-2 border-indigo-400 rounded-2xl p-4">
+          <h4 class="font-wonder text-lg text-indigo-900 mb-1">4. Sistema de 2 Jogadores em Turnos</h4>
+          <p class="font-semibold text-sm">No modo <strong>2 Jogadores</strong>, cada participante escolhe seu próprio personagem e alterna automaticamente a cada bloco de pergunta. Ao final do Castelo, vence quem acumular mais pontos!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 7. TELA DE VITÓRIA FINAL (VICTORY SCREEN)                 -->
+  <!-- ========================================================= -->
+  <div id="screen-victory" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-indigo-900 via-purple-900 to-slate-950 text-white flex flex-col items-center justify-center p-4 overflow-y-auto">
+    <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <div class="relative z-10 bg-white text-slate-900 border-4 border-yellow-400 rounded-3xl max-w-2xl w-full p-6 sm:p-8 text-center shadow-2xl my-auto">
+      <div class="flex justify-center mb-2">
+        <canvas id="victory-hero-canvas" width="110" height="110" class="rounded-2xl bg-amber-100 border-3 border-slate-900 shadow-md"></canvas>
+      </div>
+      <div class="inline-block bg-emerald-500 text-white font-black text-xs uppercase tracking-widest px-4 py-1 rounded-full mb-2">
+        Missão Cumprida • IFMA Língua Portuguesa
+      </div>
+      <h2 class="font-wonder text-3xl sm:text-5xl text-indigo-900 mb-2">PARABÉNS, MESTRE DA SINTAXE!</h2>
+      <p class="text-slate-600 font-bold text-sm sm:text-base mb-5">
+        Você derrotou o Mestre da Ambiguidade e restaurou a harmonia gramatical em todo o Reino Sintaxe Wonder!
+      </p>
+
+      <!-- Final Scoreboard -->
+      <div id="victory-scoreboard" class="bg-slate-100 border-3 border-slate-300 rounded-2xl p-4 mb-5 space-y-3"></div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="UI.showScreen('screen-map')" class="btn-wonder bg-sky-500 hover:bg-sky-400 text-white font-wonder text-lg font-bold px-6 py-3 rounded-2xl border-3 border-slate-900">
+          🗺️ Voltar ao Mapa
+        </button>
+        <button onclick="GameState.resetFullGame()" class="btn-wonder bg-amber-400 hover:bg-amber-300 text-slate-950 font-wonder text-lg font-bold px-6 py-3 rounded-2xl border-3 border-slate-900">
+          🔄 Jogar Novamente
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT ENGINE (SPRITESHEETS, AUDIO, PHYSICS & UI)     -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * 1. MOTOR DE ÁUDIO SINTETIZADO (WEB AUDIO API)
+     */
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+      bgmInterval: null,
+      bgmStep: 0,
+      wonderMode: false,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        const icon = this.muted ? '🔇' : '🔊';
+        const label = this.muted ? 'Som: Mudo' : 'Som: Ligado';
+        const startIcon = document.getElementById('audio-icon-start');
+        const startLabel = document.getElementById('audio-label-start');
+        if (startIcon) startIcon.textContent = icon;
+        if (startLabel) startLabel.textContent = label;
+        document.querySelectorAll('.audio-icon-sync').forEach(el => el.textContent = icon);
+
+        if (this.muted) {
+          this.stopBGM();
+        } else {
+          this.init();
+          this.startBGM();
+        }
+      },
+
+      playTone(freq, type = 'sine', duration = 0.15, vol = 0.12, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+
+      playSelect() {
+        this.playTone(587.33, 'triangle', 0.08, 0.12, 0);
+        this.playTone(880, 'triangle', 0.14, 0.12, 0.06);
+      },
+
+      playJump(charId = 'mario') {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const highPitch = ['peach', 'daisy', 'rosalina', 'toad'].includes(charId);
+        osc.type = highPitch ? 'triangle' : 'square';
+        osc.frequency.setValueAtTime(highPitch ? 280 : 210, now);
+        osc.frequency.exponentialRampToValueAtTime(highPitch ? 680 : 540, now + 0.16);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      },
+
+      playCoin() {
+        this.playTone(987.77, 'sine', 0.1, 0.14, 0);
+        this.playTone(1318.51, 'sine', 0.25, 0.14, 0.08);
+      },
+
+      playBlockHit() {
+        this.playTone(330, 'triangle', 0.12, 0.15, 0);
+        this.playTone(440, 'triangle', 0.15, 0.15, 0.06);
+      },
+
+      playCorrect() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.18, 0.15, i * 0.08));
+      },
+
+      playWrong() {
+        this.playTone(240, 'sawtooth', 0.22, 0.12, 0);
+        this.playTone(185, 'sawtooth', 0.35, 0.12, 0.18);
+      },
+
+      playWonder() {
+        const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.50, 1174.66, 1318.51];
+        notes.forEach((n, i) => this.playTone(n, 'sine', 0.2, 0.14, i * 0.06));
+      },
+
+      playStomp() {
+        this.playTone(180, 'square', 0.12, 0.14, 0);
+        this.playTone(320, 'square', 0.12, 0.14, 0.05);
+      },
+
+      startBGM() {
+        if (this.muted || this.bgmInterval) return;
+        const melodyNormal = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1046, 880, 784, 659, 587];
+        const melodyWonder = [659, 880, 1046, 1174, 1318, 1174, 1046, 880, 784, 987, 1174, 1396, 1567, 1318, 1046, 987];
+        this.bgmInterval = setInterval(() => {
+          if (this.muted) return;
+          const seq = this.wonderMode ? melodyWonder : melodyNormal;
+          const freq = seq[this.bgmStep % seq.length];
+          this.playTone(freq, 'sine', 0.14, 0.035, 0);
+          this.bgmStep++;
+        }, this.wonderMode ? 190 : 270);
+      },
+
+      stopBGM() {
+        if (this.bgmInterval) {
+          clearInterval(this.bgmInterval);
+          this.bgmInterval = null;
+        }
+      },
+
+      setWonderTempo(active) {
+        this.wonderMode = active;
+        if (this.bgmInterval) {
+          this.stopBGM();
+          this.startBGM();
+        }
+      }
+    };
+
+    /**
+     * 2. CATÁLOGO DOS 7 PERSONAGENS + MOTOR DE SPRITESHEET PROCEDURAL MULTI-FRAME
+     * Gera offscreen spritesheets pré-renderizados de 64x64 por frame para os 8 estados:
+     * idle (4f), walk (6f), run (6f), jump (2f), fall (2f), land (3f), celebrate (4f), defeat (3f)
+     */
+    const CHARACTERS = [
+      {
+        id: 'mario',
+        name: 'Mario',
+        badge: 'Herói Clássico',
+        cardBg: 'from-red-500 to-rose-700',
+        accent: '#ef4444',
+        desc: 'O herói equilibrado do Reino Cogumelo! Salta com o punho erguido e brilhos dourados.',
+        speedMult: 1.0,
+        jumpMult: 1.0,
+        flutter: false
+      },
+      {
+        id: 'luigi',
+        name: 'Luigi',
+        badge: 'Salto Alto & Ágil',
+        cardBg: 'from-emerald-500 to-green-700',
+        accent: '#22c55e',
+        desc: 'Mais alto e esguio! Agita as pernas no ar durante o salto e alcança plataformas elevadas.',
+        speedMult: 0.98,
+        jumpMult: 1.07,
+        flutter: true
+      },
+      {
+        id: 'peach',
+        name: 'Princesa Peach',
+        badge: 'Flutuação Real',
+        cardBg: 'from-pink-400 to-rose-500',
+        accent: '#f472b6',
+        desc: 'Elegante e graciosa! Seu vestido rosa infla na descida permitindo planar suavemente.',
+        speedMult: 0.96,
+        jumpMult: 1.02,
+        flutter: true
+      },
+      {
+        id: 'yoshi',
+        name: 'Yoshi',
+        badge: 'Pulo Flutter',
+        cardBg: 'from-lime-400 to-emerald-600',
+        accent: '#84cc16',
+        desc: 'O dinossauro aventureiro! Pedala no ar para ganhar impulso extra e comemora com alegria.',
+        speedMult: 1.04,
+        jumpMult: 1.04,
+        flutter: true
+      },
+      {
+        id: 'toad',
+        name: 'Toad',
+        badge: 'Velocista Ágil',
+        cardBg: 'from-sky-400 to-blue-600',
+        accent: '#3b82f6',
+        desc: 'Compacto e veloz! Corre inclinado para frente com passinhos super rápidos.',
+        speedMult: 1.12,
+        jumpMult: 0.97,
+        flutter: false
+      },
+      {
+        id: 'daisy',
+        name: 'Princesa Daisy',
+        badge: 'Energia Floral',
+        cardBg: 'from-amber-400 to-orange-600',
+        accent: '#f59e0b',
+        desc: 'Cheia de atitude e energia! Deixa rastros de pétalas douradas ao correr e comemorar.',
+        speedMult: 1.05,
+        jumpMult: 1.02,
+        flutter: false
+      },
+      {
+        id: 'rosalina',
+        name: 'Rosalina',
+        badge: 'Levitação Cósmica',
+        cardBg: 'from-cyan-400 to-indigo-600',
+        accent: '#06b6d4',
+        desc: 'Guardiã do Observatório! Flutua com aura estelar, varinha mágica e mini-Luma orbitando.',
+        speedMult: 0.98,
+        jumpMult: 1.05,
+        flutter: true
+      }
+    ];
+
+    const SpriteAnimator = {
+      sheets: {}, // sheets[charId] = { canvas, states: { idle: { row, frames }, ... } }
+      stateDefs: {
+        idle:      { row: 0, frames: 4, fps: 5 },
+        walk:      { row: 1, frames: 6, fps: 11 },
+        run:       { row: 2, frames: 6, fps: 16 },
+        jump:      { row: 3, frames: 2, fps: 8 },
+        fall:      { row: 4, frames: 2, fps: 8 },
+        land:      { row: 5, frames: 3, fps: 14 },
+        celebrate: { row: 6, frames: 4, fps: 8 },
+        defeat:    { row: 7, frames: 3, fps: 8 }
+      },
+      frameSize: 72,
+
+      initAllSheets() {
+        CHARACTERS.forEach(char => {
+          this.sheets[char.id] = this.buildCharacterSheet(char.id);
+        });
+      },
+
+      buildCharacterSheet(charId) {
+        const fs = this.frameSize;
+        const maxCols = 6;
+        const numRows = 8;
+        const canvas = document.createElement('canvas');
+        canvas.width = fs * maxCols;
+        canvas.height = fs * numRows;
+        const ctx = canvas.getContext('2d');
+
+        Object.entries(this.stateDefs).forEach(([stateName, def]) => {
+          for (let f = 0; f < def.frames; f++) {
+            ctx.save();
+            ctx.translate(f * fs + fs / 2, def.row * fs + fs - 6);
+            this.renderCharacterPose(ctx, charId, stateName, f, def.frames);
+            ctx.restore();
+          }
+        });
+
+        return { canvas, states: this.stateDefs };
+      },
+
+      /**
+       * Desenha cada quadro articulado e expressivo para os 7 personagens e 8 estados
+       */
+      renderCharacterPose(ctx, charId, state, frame, totalFrames) {
+        const phase = (frame / totalFrames) * Math.PI * 2;
+        const isLuigi = charId === 'luigi';
+        const isToad = charId === 'toad';
+        const isYoshi = charId === 'yoshi';
+        const isPrincess = ['peach', 'daisy', 'rosalina'].includes(charId);
+
+        // Pose kinematics
+        let bodyY = 0;
+        let scaleX = 1;
+        let scaleY = 1;
+        let bodyTilt = 0;
+        let legL = 0;
+        let legR = 0;
+        let armL = 0;
+        let armR = 0;
+        let blink = false;
+        let mouthOpen = false;
+        let dizzy = false;
+
+        if (state === 'idle') {
+          bodyY = Math.sin(phase) * 1.6;
+          armL = Math.sin(phase) * 0.12;
+          armR = -Math.sin(phase) * 0.12;
+          blink = (frame === 3);
+        } else if (state === 'walk') {
+          bodyY = -Math.abs(Math.sin(phase)) * 2.5;
+          bodyTilt = 0.08;
+          legL = Math.sin(phase) * 0.55;
+          legR = -Math.sin(phase) * 0.55;
+          armL = -Math.sin(phase) * 0.5;
+          armR = Math.sin(phase) * 0.5;
+        } else if (state === 'run') {
+          bodyY = -Math.abs(Math.sin(phase)) * 3.8;
+          bodyTilt = isToad ? 0.28 : 0.20;
+          legL = Math.sin(phase) * 0.92;
+          legR = -Math.sin(phase) * 0.92;
+          armL = -Math.sin(phase) * 0.85;
+          armR = Math.sin(phase) * 0.85;
+          mouthOpen = true;
+        } else if (state === 'jump') {
+          bodyY = -3;
+          scaleX = 0.94;
+          scaleY = 1.07;
+          if (isLuigi || isYoshi) {
+            // Flutter kick legs!
+            legL = frame === 0 ? 0.65 : -0.55;
+            legR = frame === 0 ? -0.55 : 0.65;
+          } else {
+            legL = -0.35;
+            legR = 0.55;
+          }
+          armR = -2.3; // Iconic Mario/Luigi raised fist jump!
+          armL = 0.45;
+          mouthOpen = true;
+        } else if (state === 'fall') {
+          bodyY = -1;
+          scaleX = 1.03;
+          scaleY = 0.97;
+          if (isPrincess || isYoshi) {
+            legL = Math.sin(frame * Math.PI) * 0.35;
+            legR = -Math.sin(frame * Math.PI) * 0.35;
+          } else {
+            legL = 0.25;
+            legR = -0.25;
+          }
+          armL = -1.2;
+          armR = -1.2;
+        } else if (state === 'land') {
+          const squash = frame === 0 ? 0.22 : (frame === 1 ? 0.12 : 0.03);
+          scaleX = 1 + squash;
+          scaleY = 1 - squash;
+          bodyY = squash * 16;
+          legL = 0.25;
+          legR = -0.25;
+          armL = 0.4;
+          armR = 0.4;
+        } else if (state === 'celebrate') {
+          bodyY = -Math.abs(Math.sin(phase)) * 6;
+          armL = -2.2 + Math.sin(phase) * 0.25;
+          armR = -2.2 - Math.sin(phase) * 0.25;
+          legL = -0.2;
+          legR = 0.2;
+          mouthOpen = true;
+        } else if (state === 'defeat') {
+          bodyY = 2;
+          bodyTilt = Math.sin(phase) * 0.22 - 0.15;
+          armL = -0.8;
+          armR = -0.8;
+          dizzy = true;
+          mouthOpen = true;
+        }
+
+        ctx.scale(scaleX, scaleY);
+        ctx.translate(0, bodyY);
+        ctx.rotate(bodyTilt);
+
+        // Ground Contact Shadow
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(0, 2 - bodyY, 14, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (charId === 'yoshi') {
+          this.drawYoshi(ctx, state, frame, legL, legR, armL, armR, blink, mouthOpen, dizzy);
+        } else if (isPrincess) {
+          this.drawPrincess(ctx, charId, state, frame, legL, legR, armL, armR, blink, mouthOpen, dizzy);
+        } else if (isToad) {
+          this.drawToad(ctx, state, frame, legL, legR, armL, armR, blink, mouthOpen, dizzy);
+        } else {
+          this.drawBro(ctx, isLuigi, state, frame, legL, legR, armL, armR, blink, mouthOpen, dizzy);
+        }
+
+        // Defeat Dizzy Stars
+        if (dizzy) {
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.5;
+          for (let s = 0; s < 3; s++) {
+            const ang = phase + (s * Math.PI * 2) / 3;
+            const sx = Math.cos(ang) * 14;
+            const sy = -54 + Math.sin(ang) * 4;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+      },
+
+      drawBro(ctx, isLuigi, state, frame, legL, legR, armL, armR, blink, mouthOpen, dizzy) {
+        const shirtColor = isLuigi ? '#16a34a' : '#dc2626';
+        const capColor = isLuigi ? '#22c55e' : '#ef4444';
+        const hScale = isLuigi ? 1.13 : 1.0;
+
+        ctx.save();
+        ctx.scale(isLuigi ? 0.94 : 1.02, hScale);
+
+        // Back Arm
+        this.drawLimb(ctx, -4, -24, armL, 11, shirtColor, '#ffffff');
+
+        // Legs & Brown Shoes
+        this.drawLeg(ctx, -4, -12, legL, '#1d4ed8', '#78350f');
+        this.drawLeg(ctx, 4, -12, legR, '#1d4ed8', '#78350f');
+
+        // Torso + Blue Overalls
+        ctx.fillStyle = shirtColor;
+        ctx.beginPath();
+        ctx.roundRect(-10, -28, 20, 16, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.roundRect(-9, -22, 18, 12, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Yellow Overall Buttons
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(-4, -19, 2, 0, Math.PI * 2);
+        ctx.arc(5, -19, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(1, -37, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Hair back
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath();
+        ctx.arc(-7, -36, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Iconic Nose
+        ctx.fillStyle = '#fdba74';
+        ctx.beginPath();
+        ctx.ellipse(12, -36, 5, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Mustache
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath();
+        ctx.ellipse(9, -32, 6.5, 2.8, 0, 0, Math.PI);
+        ctx.fill();
+
+        // Eye
+        this.drawEye(ctx, 6, -39, blink, dizzy, '#2563eb');
+
+        // Cap + Emblem ('M' or 'L')
+        ctx.fillStyle = capColor;
+        ctx.beginPath();
+        ctx.arc(0, -42, 12.5, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+        // Visor
+        ctx.fillRect(2, -44, 14, 4.5);
+        ctx.strokeRect(2, -44, 14, 4.5);
+        // White Emblem Circle
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(4, -47, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = capColor;
+        ctx.font = '900 7px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isLuigi ? 'L' : 'M', 4, -44.5);
+
+        // Front Arm
+        this.drawLimb(ctx, 2, -24, armR, 11, shirtColor, '#ffffff');
+
+        // Mario Jump Sparkle
+        if (!isLuigi && state === 'jump') {
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(14, -48, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      },
+
+      drawPrincess(ctx, charId, state, frame, legL, legR, armL, armR, blink, mouthOpen, dizzy) {
+        const dressMain = charId === 'peach' ? '#f472b6' : (charId === 'daisy' ? '#f59e0b' : '#22d3ee');
+        const dressTrim = charId === 'peach' ? '#fbcfe8' : (charId === 'daisy' ? '#fef08a' : '#cffafe');
+        const hairColor = charId === 'peach' ? '#fde047' : (charId === 'daisy' ? '#b45309' : '#fef9c3');
+        const broochColor = charId === 'peach' ? '#38bdf8' : (charId === 'daisy' ? '#10b981' : '#facc15');
+        const dressFlare = (state === 'fall' || state === 'jump') ? 5 : 0;
+
+        // Flowing Long Hair (Back)
+        ctx.fillStyle = hairColor;
+        ctx.beginPath();
+        ctx.roundRect(-13, -44, 15, 28, 7);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Back Arm (White Opera Glove)
+        this.drawLimb(ctx, -3, -27, armL, 12, dressMain, '#ffffff');
+
+        // Gown / Skirt
+        ctx.fillStyle = dressMain;
+        ctx.beginPath();
+        ctx.moveTo(-7, -25);
+        ctx.lineTo(7, -25);
+        ctx.lineTo(14 + dressFlare, -2);
+        ctx.lineTo(-14 - dressFlare, -2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Dress Frill Trim
+        ctx.fillStyle = dressTrim;
+        ctx.beginPath();
+        ctx.roundRect(-14 - dressFlare, -6, 28 + dressFlare * 2, 5, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bodice & Jewel Brooch
+        ctx.fillStyle = dressMain;
+        ctx.beginPath();
+        ctx.roundRect(-7, -30, 14, 10, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = broochColor;
+        ctx.beginPath();
+        ctx.arc(4, -26, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head
+        ctx.fillStyle = '#ffedd5';
+        ctx.beginPath();
+        ctx.arc(1, -39, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bangs (Rosalina covers left eye!)
+        ctx.fillStyle = hairColor;
+        ctx.beginPath();
+        ctx.arc(0, -42, 10.8, Math.PI * 0.9, Math.PI * 0.15);
+        ctx.fill();
+        ctx.stroke();
+
+        // Eye
+        this.drawEye(ctx, 5, -39, blink, dizzy, '#0284c7');
+
+        // Royal Crown
+        ctx.fillStyle = charId === 'rosalina' ? '#e2e8f0' : '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-5, -49);
+        ctx.lineTo(-3, -56);
+        ctx.lineTo(1, -51);
+        ctx.lineTo(5, -56);
+        ctx.lineTo(7, -49);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Front Arm
+        this.drawLimb(ctx, 2, -27, armR, 12, dressMain, '#ffffff');
+
+        // Character Exclusive Detail: Rosalina Wand & Luma, Daisy Petal, Peach Heart
+        if (charId === 'rosalina') {
+          const orbX = 14 + Math.cos(frame * 1.5) * 4;
+          const orbY = -44 + Math.sin(frame * 1.5) * 4;
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(orbX, orbY, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (charId === 'daisy' && (state === 'run' || state === 'celebrate')) {
+          ctx.fillStyle = '#fb923c';
+          ctx.beginPath();
+          ctx.arc(-15, -20 - frame * 3, 3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (charId === 'peach' && (state === 'fall' || state === 'celebrate')) {
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.arc(-14, -32 - frame * 2, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      },
+
+      drawYoshi(ctx, state, frame, legL, legR, armL, armR, blink, mouthOpen, dizzy) {
+        // Tail
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.moveTo(-10, -14);
+        ctx.lineTo(-20, -18);
+        ctx.lineTo(-11, -9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+
+        // Orange Spines
+        ctx.fillStyle = '#f97316';
+        for (let s = 0; s < 3; s++) {
+          ctx.beginPath();
+          ctx.arc(-10, -36 + s * 7, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Legs & Orange Boots
+        this.drawLeg(ctx, -4, -12, legL, '#22c55e', '#f97316');
+        this.drawLeg(ctx, 4, -12, legR, '#22c55e', '#f97316');
+
+        // Green Body + White Belly
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.ellipse(-1, -21, 10, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(3, -21, 6, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Red Saddle Shell
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(-10, -22, 5.5, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Head & Big Rounded Snout
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(2, -37, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Big Yoshi Snout
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.ellipse(12, -35, 8.5, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Yoshi Tongue on Celebrate!
+        if (state === 'celebrate' && frame % 2 === 1) {
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.roundRect(18, -34, 11, 4, 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Eye
+        this.drawEye(ctx, 4, -41, blink, dizzy, '#0284c7');
+
+        // Front Arm
+        this.drawLimb(ctx, 2, -24, armR, 9, '#22c55e', '#22c55e');
+      },
+
+      drawToad(ctx, state, frame, legL, legR, armL, armR, blink, mouthOpen, dizzy) {
+        // Legs & Brown Shoes
+        this.drawLeg(ctx, -4, -10, legL, '#ffffff', '#78350f');
+        this.drawLeg(ctx, 4, -10, legR, '#ffffff', '#78350f');
+
+        // Torso + Blue Vest with Gold Trim
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(-9, -24, 18, 14, 5);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(-9, -24, 6, 13);
+        ctx.fillRect(3, -24, 6, 13);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-9, -24, 6, 13);
+        ctx.strokeRect(3, -24, 6, 13);
+
+        // Head
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.3;
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(1, -32, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        this.drawEye(ctx, 5, -33, blink, dizzy, '#0f172a');
+
+        // Big Mushroom Cap with Red Spots
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(0, -45, 16, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(-8, -45, 4.2, 0, Math.PI * 2);
+        ctx.arc(3, -49, 4.5, 0, Math.PI * 2);
+        ctx.arc(10, -43, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Front Arm
+        this.drawLimb(ctx, 2, -21, armR, 9, '#fed7aa', '#ffffff');
+      },
+
+      drawLimb(ctx, x, y, angle, len, sleeveColor, handColor) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = sleeveColor;
+        ctx.beginPath();
+        ctx.roundRect(-3, 0, 6, len, 3);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = handColor;
+        ctx.beginPath();
+        ctx.arc(0, len + 1, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      },
+
+      drawLeg(ctx, x, y, angle, pantColor, shoeColor) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = pantColor;
+        ctx.beginPath();
+        ctx.roundRect(-3.5, 0, 7, 8, 3);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = shoeColor;
+        ctx.beginPath();
+        ctx.ellipse(2, 10, 6, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      },
+
+      drawEye(ctx, x, y, blink, dizzy, irisColor) {
+        if (dizzy) {
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x - 2, y - 2);
+          ctx.lineTo(x + 2, y + 2);
+          ctx.moveTo(x + 2, y - 2);
+          ctx.lineTo(x - 2, y + 2);
+          ctx.stroke();
+          return;
+        }
+        if (blink) {
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x - 2.5, y);
+          ctx.lineTo(x + 2.5, y);
+          ctx.stroke();
+          return;
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 2.8, 4.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = irisColor;
+        ctx.beginPath();
+        ctx.ellipse(x + 0.6, y, 1.8, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(x + 0.8, y, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      },
+
+      /**
+       * Desenha um frame específico da Spritesheet gerada em qualquer canvas
+       */
+      drawFrame(ctx, charId, state, animTimer, destX, destY, destW, destH, facing = 1) {
+        const sheetObj = this.sheets[charId] || this.sheets['mario'];
+        const def = sheetObj.states[state] || sheetObj.states['idle'];
+        const frameIdx = Math.floor(animTimer * def.fps) % def.frames;
+        const fs = this.frameSize;
+
+        ctx.save();
+        ctx.translate(destX + destW / 2, destY + destH / 2);
+        if (facing === -1) ctx.scale(-1, 1);
+        ctx.drawImage(
+          sheetObj.canvas,
+          frameIdx * fs,
+          def.row * fs,
+          fs,
+          fs,
+          -destW / 2,
+          -destH / 2,
+          destW,
+          destH
+        );
+        ctx.restore();
+      }
+    };
+
+    /**
+     * 3. CONTROLADOR DA TELA DE SELEÇÃO DE PERSONAGENS
+     */
+    const CharacterSelectUI = {
+      selectingPlayerIdx: 0, // 0 = Player 1, 1 = Player 2
+      previewAnim: 'idle',
+      animLoopId: null,
+      cardCanvases: {},
+
+      init() {
+        const grid = document.getElementById('char-cards-grid');
+        grid.innerHTML = '';
+
+        CHARACTERS.forEach((char) => {
+          const card = document.createElement('div');
+          card.id = `char-card-${char.id}`;
+          card.className = `char-card cursor-pointer rounded-3xl border-4 border-slate-950 bg-gradient-to-b ${char.cardBg} p-3 flex flex-col items-center text-center shadow-xl relative`;
+          card.onclick = () => this.selectCharacter(char.id);
+
+          card.innerHTML = `
+            <span id="char-chosen-badge-${char.id}" class="hidden absolute -top-3 bg-yellow-300 text-slate-950 font-wonder text-[11px] font-black px-2.5 py-0.5 rounded-full border-2 border-slate-950 shadow">
+              ⭐ ESCOLHIDO
+            </span>
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/90 border-2 border-slate-900 flex items-center justify-center mb-2 shadow-inner">
+              <canvas id="preview-canvas-${char.id}" width="84" height="84"></canvas>
+            </div>
+            <div class="font-wonder text-base sm:text-lg text-white drop-shadow leading-tight">${char.name}</div>
+            <div class="text-[10px] sm:text-xs font-extrabold text-white/90 bg-slate-950/35 px-2 py-0.5 rounded-full mt-1">
+              ${char.badge}
+            </div>
+          `;
+
+          card.onmouseenter = () => {
+            this.hoveredCharId = char.id;
+          };
+          card.onmouseleave = () => {
+            this.hoveredCharId = null;
+          };
+
+          grid.appendChild(card);
+          this.cardCanvases[char.id] = document.getElementById(`preview-canvas-${char.id}`);
+        });
+      },
+
+      open() {
+        this.selectingPlayerIdx = 0;
+        this.previewAnim = 'idle';
+
+        const pTabs = document.getElementById('charselect-player-tabs');
+        if (GameState.mode === 2) {
+          pTabs.classList.remove('hidden');
+          document.getElementById('cs-tab-p1').textContent = `🎮 ${GameState.players[0].name}`;
+          document.getElementById('cs-tab-p2').textContent = `🌸 ${GameState.players[1].name}`;
+        } else {
+          pTabs.classList.add('hidden');
+        }
+
+        this.updateSelectionVisuals();
+        this.startPreviewLoop();
+      },
+
+      setSelectingFor(pIdx) {
+        this.selectingPlayerIdx = pIdx;
+        SoundEngine.playSelect();
+        this.updateSelectionVisuals();
+      },
+
+      setPreviewAnim(animName) {
+        this.previewAnim = animName;
+        SoundEngine.playSelect();
+      },
+
+      selectCharacter(charId) {
+        GameState.players[this.selectingPlayerIdx].charId = charId;
+        SoundEngine.playSelect();
+        this.updateSelectionVisuals();
+      },
+
+      updateSelectionVisuals() {
+        const currentCharId = GameState.players[this.selectingPlayerIdx].charId;
+        const charObj = CHARACTERS.find(c => c.id === currentCharId) || CHARACTERS[0];
+
+        // Update 2P Tabs styling
+        if (GameState.mode === 2) {
+          const t1 = document.getElementById('cs-tab-p1');
+          const t2 = document.getElementById('cs-tab-p2');
+          t1.className = this.selectingPlayerIdx === 0
+            ? "px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm bg-yellow-400 text-slate-950 shadow border-2 border-slate-950"
+            : "px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-300";
+          t2.className = this.selectingPlayerIdx === 1
+            ? "px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm bg-yellow-400 text-slate-950 shadow border-2 border-slate-950"
+            : "px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-300";
+        }
+
+        // Highlight selected card
+        CHARACTERS.forEach(c => {
+          const card = document.getElementById(`char-card-${c.id}`);
+          const badge = document.getElementById(`char-chosen-badge-${c.id}`);
+          if (c.id === currentCharId) {
+            card.classList.add('char-card-selected');
+            badge.classList.remove('hidden');
+          } else {
+            card.classList.remove('char-card-selected');
+            badge.classList.add('hidden');
+          }
+        });
+
+        // Update Spotlight Panel
+        const playerLabel = document.getElementById('spotlight-player-label');
+        playerLabel.textContent = GameState.mode === 2
+          ? `ESCOLHENDO PARA: ${GameState.players[this.selectingPlayerIdx].name.toUpperCase()}`
+          : `HERÓI DE ${GameState.players[0].name.toUpperCase()}`;
+
+        document.getElementById('spotlight-trait-badge').textContent = `✨ ${charObj.badge}`;
+        document.getElementById('spotlight-char-name').textContent = charObj.name;
+        document.getElementById('spotlight-char-desc').textContent = charObj.desc;
+      },
+
+      confirmSelection() {
+        SoundEngine.playCorrect();
+        if (GameState.mode === 2 && this.selectingPlayerIdx === 0) {
+          // Automatically switch to Player 2 selection if P2 hasn't chosen yet
+          this.selectingPlayerIdx = 1;
+          this.updateSelectionVisuals();
+          return;
+        }
+        this.stopPreviewLoop();
+        UI.showScreen('screen-map');
+      },
+
+      startPreviewLoop() {
+        if (this.animLoopId) cancelAnimationFrame(this.animLoopId);
+        const spotlightCanvas = document.getElementById('spotlight-char-canvas');
+        const spotCtx = spotlightCanvas.getContext('2d');
+
+        const render = () => {
+          if (document.getElementById('screen-charselect').classList.contains('hidden')) return;
+          const t = Date.now() * 0.001;
+          const selectedId = GameState.players[this.selectingPlayerIdx].charId;
+
+          // Animate all 7 card mini-canvases
+          CHARACTERS.forEach(c => {
+            const cCanvas = this.cardCanvases[c.id];
+            if (!cCanvas) return;
+            const ctx = cCanvas.getContext('2d');
+            ctx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+
+            const animState = (c.id === selectedId)
+              ? this.previewAnim
+              : (this.hoveredCharId === c.id ? 'run' : 'idle');
+
+            SpriteAnimator.drawFrame(ctx, c.id, animState, t, 6, 4, 72, 72, 1);
+          });
+
+          // Animate Spotlight Canvas
+          spotCtx.clearRect(0, 0, spotlightCanvas.width, spotlightCanvas.height);
+          SpriteAnimator.drawFrame(spotCtx, selectedId, this.previewAnim, t, 6, 4, 84, 84, 1);
+
+          this.animLoopId = requestAnimationFrame(render);
+        };
+        render();
+      },
+
+      stopPreviewLoop() {
+        if (this.animLoopId) {
+          cancelAnimationFrame(this.animLoopId);
+          this.animLoopId = null;
+        }
+      }
+    };
+
+    /**
+     * 4. CONTEÚDO DIDÁTICO DE SINTAXE (GUIA DE ESTUDO IFMA 2º ANO)
+     */
+    const STUDY_MODULES = [
+      {
+        title: "Módulo 1: Termos Essenciais da Oração (Sujeito e Predicado)",
+        intro: "Toda oração organiza-se em torno de dois termos essenciais: o Sujeito (ser sobre o qual se declara algo) e o Predicado (aquilo que se declara sobre o sujeito).",
+        topics: [
+          {
+            name: "Tipos de Sujeito",
+            desc: "• Sujeito Simples: possui apenas 1 núcleo. Ex: [Os alunos do IFMA] estudaram sintaxe.\n• Sujeito Composto: possui 2 ou mais núcleos. Ex: [Mario e Luigi] venceram o desafio.\n• Sujeito Oculto (Desinencial): identificado pela desinência verbal. Ex: [Nós] chegamos cedo ao laboratório.\n• Sujeito Indeterminado: não se quer ou não se pode identificar (verbo na 3ª pessoa do plural ou verbo + índice 'se'). Ex: Precisa-se de voluntários.\n• Oração sem Sujeito (Sujeito Inexistente): verbos impessoais (fenômenos da natureza, 'haver' no sentido de existir, 'fazer' indicando tempo). Ex: Havia muitos livros na estante."
+          },
+          {
+            name: "Tipos de Predicado",
+            desc: "• Predicado Verbal: núcleo é um verbo significativo (indica ação). Ex: O explorador [saltou sobre o abismo].\n• Predicado Nominal: núcleo é um nome (predicativo do sujeito) ligado por verbo de ligação (ser, estar, parecer, ficar, continuar). Ex: A aula [parece divertida].\n• Predicado Verbo-Nominal: possui dois núcleos (um verbo de ação + um predicativo). Ex: Os estudantes [saíram felizes da prova]."
+          }
+        ],
+        solvedExample: {
+          sentence: "“Choveu intensamente em São Luís ontem à noite.”",
+          analysis: "1. Identificamos o verbo: 'Choveu' (indica fenômeno da natureza).\n2. Verbos que indicam fenômenos meteorológicos em sentido denotativo são impessoais.\n3. Conclusão: Trata-se de uma ORAÇÃO SEM SUJEITO (Sujeito Inexistente) e Predicado Verbal."
+        }
+      },
+      {
+        title: "Módulo 2: Termos Integrantes e Termos Acessórios",
+        intro: "Os termos integrantes completam o sentido de verbos e nomes. Já os termos acessórios acrescentam circunstâncias ou caracterizam seres.",
+        topics: [
+          {
+            name: "Termos Integrantes",
+            desc: "• Objeto Direto (OD): completa verbo transitivo direto sem preposição obrigatória. Ex: Lemos [o romance].\n• Objeto Indireto (OI): completa verbo transitivo indireto com preposição obrigatória. Ex: Obedecemos [às regras].\n• Complemento Nominal (CN): completa o sentido de um substantivo abstrato, adjetivo ou advérbio (sempre com preposição e sentido passivo). Ex: Temos orgulho [de nossa escola].\n• Agente da Passiva: pratica a ação na voz passiva analítica. Ex: O texto foi escrito [pela aluna]."
+          },
+          {
+            name: "Termos Acessórios e Vocativo",
+            desc: "• Adjunto Adnominal (AA): acompanha e caracteriza um substantivo (artigos, adjetivos, pronome, numeral, locução adjetiva com valor ativo/posse). Ex: [A] casa [do professor] é ampla.\n• Adjunto Adverbial: indica circunstância (tempo, lugar, modo, intensidade). Ex: Estudamos [com dedicação] [na biblioteca].\n• Aposto: explica, resume ou especifica outro termo. Ex: São Luís, [capital do Maranhão], é linda.\n• Vocativo: termo isolado usado para chamar/interpelar o ouvinte. Ex: [Estudantes], prestem atenção!"
+          }
+        ],
+        solvedExample: {
+          sentence: "“A construção da ponte pelo engenheiro foi rápida.”",
+          analysis: "1. Observe os termos ligados ao substantivo abstrato 'construção': 'da ponte' e 'pelo engenheiro'.\n2. 'A ponte' sofre a ação de ser construída (alvo/paciente) -> COMPLEMENTO NOMINAL.\n3. 'O engenheiro' pratica a ação de construir (agente) -> ADJUNTO ADNOMINAL."
+        }
+      },
+      {
+        title: "Módulo 3: Período Composto (Coordenação e Subordinação)",
+        intro: "Quando um período apresenta duas ou mais orações, elas podem se relacionar por independência sintática (Coordenação) ou dependência sintática (Subordinação).",
+        topics: [
+          {
+            name: "Orações Coordenadas",
+            desc: "• Assindéticas: ligadas sem conjunção (apenas por vírgula). Ex: Chegou, observou, venceu.\n• Sindéticas: ligadas por conjunções coordenativas:\n  1. Aditiva (soma): e, nem, mas também.\n  2. Adversativa (oposição): mas, porém, contudo, todavia, entretanto.\n  3. Alternativa (alternância): ou... ou, ora... ora.\n  4. Conclusiva (conclusão): logo, portanto, por isso, pois (posposto ao verbo).\n  5. Explicativa (justificativa): porque, pois (anteposto), que."
+          },
+          {
+            name: "Orações Subordinadas",
+            desc: "• Substantivas: exercem função de substantivo (sujeito, OD, OI, CN, predicativo, aposto). Introduzidas por conjunção integrante (que/se). Ex: É importante [que todos participem] (Subjetiva).\n• Adjetivas: equivalem a um adjetivo, iniciadas por pronome relativo (que, qual, cujo, onde). Podem ser Explicativas (com vírgulas) ou Restritivas (sem vírgulas).\n• Adverbiais: exercem função de adjunto adverbial (Causal, Condicional, Concessiva, Temporal, Final, Consecutiva, Comparativa, Conformativa, Proporcional). Ex: [Embora chovesse], fomos ao IFMA (Concessiva)."
+          }
+        ],
+        solvedExample: {
+          sentence: "“Estudou muito durante o semestre, contudo não alcançou a nota máxima.”",
+          analysis: "1. Há duas orações sintaticamente independentes ligadas pela conjunção 'contudo'.\n2. A conjunção 'contudo' estabelece uma relação de oposição/contraste (equivale a 'mas', 'porém').\n3. Classificação: Oração Coordenada Sindética Adversativa."
+        }
+      }
+    ];
+
+    /**
+     * 5. BANCO DE QUESTÕES DE SINTAXE (20 QUESTÕES ORIGINAIS E DETALHADAS)
+     */
+    const QUESTION_BANK = {
+      world0: [
+        {
+          topic: "Classificação do Sujeito",
+          question: "Analise a oração abaixo e identifique a classificação correta do seu sujeito:",
+          sentence: "“Havia muitos estudantes ansiosos no auditório do IFMA.”",
+          options: [
+            "Sujeito Simples ('muitos estudantes ansiosos')",
+            "Oração sem Sujeito (Sujeito Inexistente)",
+            "Sujeito Indeterminado",
+            "Sujeito Oculto (Desinencial)"
+          ],
+          correct: 1,
+          explanation: "O verbo 'haver', empregado no sentido de 'existir', é impessoal. Por isso, não possui sujeito (Oração sem Sujeito) e permanece obrigatoriamente na 3ª pessoa do singular. 'Muitos estudantes ansiosos' é Objeto Direto."
+        },
+        {
+          topic: "Tipos de Predicado",
+          question: "Qual é a classificação do predicado presente na frase a seguir?",
+          sentence: "“Os competidores chegaram exaustos ao topo da montanha.”",
+          options: [
+            "Predicado Nominal",
+            "Predicado Verbal",
+            "Predicado Verbo-Nominal",
+            "Predicado Inexistente"
+          ],
+          correct: 2,
+          explanation: "O predicado possui dois núcleos significativos: o verbo de ação 'chegaram' (intransitivo) e o adjetivo 'exaustos', que atua como predicativo do sujeito (indicando o estado dos competidores ao chegar). Logo, é um Predicado Verbo-Nominal."
+        },
+        {
+          topic: "Sujeito Indeterminado",
+          question: "Em qual das alternativas abaixo ocorre um caso clássico de Sujeito Indeterminado?",
+          sentence: "“Precisa-se de novos pesquisadores para o projeto de robótica.”",
+          options: [
+            "O verbo transitivo indireto 'precisar' está acompanhado do índice de indeterminação do sujeito '-se'.",
+            "O sujeito é 'novos pesquisadores', pois o verbo concorda no singular.",
+            "Trata-se de sujeito oculto representado pelo pronome 'ele'.",
+            "É uma oração sem sujeito por indicar necessidade."
+          ],
+          correct: 0,
+          explanation: "Quando um verbo transitivo indireto ('precisar de'), intransitivo ou de ligação aparece na 3ª pessoa do singular acompanhado da partícula '-se', temos o Índice de Indeterminação do Sujeito (IIS). Não se identifica quem precisa."
+        },
+        {
+          topic: "Transitividade Verbal",
+          question: "Quanto à predicação verbal, o verbo destacado na frase classifica-se como:",
+          sentence: "“A professora ENTREGOU os certificados aos alunos premiados.”",
+          options: [
+            "Verbo Intransitivo",
+            "Verbo de Ligação",
+            "Verbo Transitivo Direto e Indireto (Bitransitivo)",
+            "Verbo Transitivo Indireto"
+          ],
+          correct: 2,
+          explanation: "Quem entrega, entrega ALGO (Objeto Direto: 'os certificados') A ALGUÉM (Objeto Indireto: 'aos alunos premiados'). Portanto, o verbo exige dois complementos simultaneamente: é Transitivo Direto e Indireto."
+        },
+        {
+          isWonder: true,
+          topic: "🌸 DESAFIO WONDER: Concordância e Sujeito Composto",
+          question: "Desafio Surpresa Wonder! Observe a posição do sujeito na frase abaixo:",
+          sentence: "“Chegou ao laboratório o professor e seus orientandos.”",
+          options: [
+            "A frase está gramaticalmente correta, pois o sujeito composto está posposto ao verbo, permitindo concordância atrativa.",
+            "A frase está incorreta, pois o sujeito é simples ('o professor').",
+            "O sujeito é indeterminado porque o verbo iniciou a oração.",
+            "Trata-se de voz passiva sintética."
+          ],
+          correct: 0,
+          explanation: "Excelente raciocínio! Quando o Sujeito Composto ('o professor e seus orientandos') vem DEPOIS do verbo (posposto), o verbo pode concordar no plural ('Chegaram') ou concordar apenas com o núcleo mais próximo ('Chegou o professor')."
+        }
+      ],
+
+      world1: [
+        {
+          topic: "Complemento Nominal vs. Adjunto Adnominal",
+          question: "Qual é a função sintática do termo destacado na oração a seguir?",
+          sentence: "“A população local demonstrou grande respeito AOS IDOSOS.”",
+          options: [
+            "Objeto Indireto, pois completa o verbo 'demonstrou'.",
+            "Adjunto Adnominal, pois indica posse.",
+            "Complemento Nominal, pois completa o sentido do substantivo abstrato 'respeito' com valor passivo.",
+            "Aposto Especificativo."
+          ],
+          correct: 2,
+          explanation: "O termo preposicionado 'aos idosos' completa o sentido do substantivo abstrato 'respeito' (quem tem respeito, tem respeito a alguém). Como os idosos recebem a ação de serem respeitados (alvo/paciente), trata-se de Complemento Nominal."
+        },
+        {
+          topic: "Vocativo vs. Aposto",
+          question: "Identifique a função sintática do termo isolado por vírgula no início da frase:",
+          sentence: "“JOVENS EXPLORADORES, o conhecimento transforma a realidade!”",
+          options: [
+            "Sujeito Simples da oração.",
+            "Aposto Explicativo.",
+            "Vocativo, pois serve para chamar ou interpelar o interlocutor.",
+            "Adjunto Adverbial de modo."
+          ],
+          correct: 2,
+          explanation: "O Vocativo é um termo independente da estrutura sintática da oração (não pertence nem ao sujeito nem ao predicado), empregado para invocar, chamar ou dirigir-se diretamente ao ouvinte/leitor."
+        },
+        {
+          topic: "Adjunto Adverbial",
+          question: "Na oração abaixo, a expressão destacada exerce a função de:",
+          sentence: "“COM MUITA CALMA, a equipe resolveu o enigma gramatical.”",
+          options: [
+            "Predicativo do Sujeito",
+            "Adjunto Adverbial de Modo",
+            "Objeto Direto Preposicionado",
+            "Agente da Passiva"
+          ],
+          correct: 1,
+          explanation: "A locução adverbial 'Com muita calma' modifica o verbo 'resolveu', indicando a circunstância de MODO como a ação foi praticada pela equipe. Portanto, é um Adjunto Adverbial de Modo deslocado."
+        },
+        {
+          topic: "Agente da Passiva",
+          question: "Observe a transformação para a voz passiva e identifique a função do termo destacado:",
+          sentence: "“O projeto sustentável foi desenvolvido PELOS ESTUDANTES DO IFMA.”",
+          options: [
+            "Complemento Nominal",
+            "Objeto Indireto",
+            "Agente da Passiva",
+            "Sujeito Composto"
+          ],
+          correct: 2,
+          explanation: "Na voz passiva analítica ('foi desenvolvido'), o sujeito paciente é 'O projeto sustentável', enquanto o termo preposicionado 'pelos estudantes do IFMA' indica quem efetivamente praticou a ação verbal: o Agente da Passiva."
+        },
+        {
+          isWonder: true,
+          topic: "🌸 DESAFIO WONDER: Diferenciação Sutil",
+          question: "Desafio Surpresa Wonder! Compare as expressões e assinale a análise correta:",
+          sentence: "“A crítica DO JORNALISTA (1) à obra (2) repercutiu bem.”",
+          options: [
+            "(1) é Complemento Nominal e (2) é Adjunto Adnominal.",
+            "(1) é Adjunto Adnominal (agente da crítica) e (2) é Complemento Nominal (alvo da crítica).",
+            "Ambos são Objetos Indiretos.",
+            "Ambos são Adjuntos Adverbiais."
+          ],
+          correct: 1,
+          explanation: "Brilhante! Ligados ao substantivo abstrato 'crítica': 'do jornalista' indica o AGENTE (quem critica -> Adjunto Adnominal), enquanto 'à obra' indica o PACIENTE/ALVO (o que é criticado -> Complemento Nominal)."
+        }
+      ],
+
+      world2: [
+        {
+          topic: "Orações Coordenadas Sindéticas",
+          question: "Classifique a segunda oração do período composto abaixo:",
+          sentence: "“O jogo parecia difícil no início, TODAVIA os alunos dominaram todas as regras.”",
+          options: [
+            "Oração Coordenada Sindética Conclusiva",
+            "Oração Coordenada Sindética Explicativa",
+            "Oração Coordenada Sindética Adversativa",
+            "Oração Subordinada Adverbial Causal"
+          ],
+          correct: 2,
+          explanation: "A conjunção 'todavia' (sinônima de 'mas', 'porém', 'contudo', 'entretanto') introduz uma ideia de oposição ou ressalva em relação à primeira oração, classificando-se como Oração Coordenada Sindética Adversativa."
+        },
+        {
+          topic: "Orações Subordinadas Adverbiais",
+          question: "Qual é a relação semântica e a classificação da oração destacada?",
+          sentence: "“EMBORA ESTIVESSE CHOVENDO FORTE, a feira de ciências foi um sucesso.”",
+          options: [
+            "Oração Subordinada Adverbial Concessiva",
+            "Oração Subordinada Adverbial Condicional",
+            "Oração Subordinada Adverbial Consecutiva",
+            "Oração Subordinada Adverbial Final"
+          ],
+          correct: 0,
+          explanation: "A conjunção 'embora' (assim como 'conquanto', 'ainda que', 'mesmo que') introduz um fato contrário que não impede a realização da oração principal. Trata-se de uma Oração Subordinada Adverbial Concessiva."
+        },
+        {
+          topic: "Orações Subordinadas Substantivas",
+          question: "Qual função sintática a oração subordinada destacada exerce em relação à principal?",
+          sentence: "“É fundamental QUE TODOS COMPREENDAM A SINTAXE.”",
+          options: [
+            "Objetiva Direta",
+            "Completiva Nominal",
+            "Subjetiva (exerce a função de sujeito da oração principal)",
+            "Predicativa"
+          ],
+          correct: 2,
+          explanation: "Na oração principal 'É fundamental', falta o sujeito ('Isso é fundamental'). A oração introduzida pela conjunção integrante 'que' ocupa exatamente o lugar do sujeito. Logo, é Subordinada Substantiva Subjetiva."
+        },
+        {
+          topic: "Orações Subordinadas Adjetivas",
+          question: "Observe o emprego das vírgulas e classifique a oração destacada:",
+          sentence: "“Os livros, QUE SÃO FONTES DE SABEDORIA, devem ser preservados.”",
+          options: [
+            "Oração Subordinada Adjetiva Restritiva",
+            "Oração Subordinada Adjetiva Explicativa",
+            "Oração Coordenada Assindética",
+            "Oração Subordinada Substantiva Apositiva"
+          ],
+          correct: 1,
+          explanation: "Introduzida pelo pronome relativo 'que' e isolada por vírgulas, a oração acrescenta uma característica geral inerente a todos os livros (não restringe um subgrupo). Portanto, é Subordinada Adjetiva Explicativa."
+        },
+        {
+          isWonder: true,
+          topic: "🌸 DESAFIO WONDER: Valor Semântico do 'POIS'",
+          question: "Desafio Surpresa Wonder! Observe a posição da conjunção 'pois' na frase:",
+          sentence: "“Eles treinaram durante semanas; merecem, POIS, a medalha de ouro.”",
+          options: [
+            "Oração Coordenada Sindética Explicativa (pois = porque).",
+            "Oração Coordenada Sindética Conclusiva (pois posposto ao verbo = portanto).",
+            "Oração Subordinada Adverbial Causal.",
+            "Oração Subordinada Substantiva Objetiva Indireta."
+          ],
+          correct: 1,
+          explanation: "Regra de ouro das provas! Quando a conjunção 'pois' aparece ANTES do verbo, é explicativa. Quando aparece DEPOIS do verbo (posposta) e entre vírgulas, equivale a 'portanto' e é Coordenada Sindética Conclusiva!"
+        }
+      ],
+
+      world3: [
+        {
+          topic: "⚔️ CHEFÃO FINAL • ETAPA 1: Análise Sintática Completa",
+          question: "O Mestre da Ambiguidade lançou um feitiço! Identifique a função do pronome relativo 'QUE' na oração:",
+          sentence: "“O troféu QUE conquistamos pertence a toda a turma.”",
+          options: [
+            "Sujeito da oração subordinada",
+            "Objeto Direto do verbo 'conquistamos'",
+            "Objeto Indireto",
+            "Adjunto Adverbial"
+          ],
+          correct: 1,
+          explanation: "Para descobrir a função sintática do pronome relativo 'que', substituímos pelo termo antecedente ('o troféu') na oração subordinada: 'Nós conquistamos O TROFÉU'. Quem conquista, conquista algo -> Objeto Direto!"
+        },
+        {
+          topic: "⚔️ CHEFÃO FINAL • ETAPA 2: Voz Passiva Sintética",
+          question: "Desarme a armadilha do castelo analisando a concordância e a função sintática abaixo:",
+          sentence: "“Construíram-se novas escolas técnicas no Maranhão.”",
+          options: [
+            "'Novas escolas técnicas' é Objeto Direto e o sujeito é indeterminado.",
+            "'Novas escolas técnicas' é Sujeito Paciente e '-se' é Partícula Apassivadora.",
+            "Oração sem sujeito com verbo impessoal.",
+            "'No Maranhão' é o sujeito simples."
+          ],
+          correct: 1,
+          explanation: "O verbo 'construir' é Transitivo Direto. Acompanhado do pronome '-se' (Partícula Apassivadora), a frase equivale a 'Novas escolas técnicas foram construídas no Maranhão'. Logo, 'novas escolas técnicas' é Sujeito Paciente!"
+        },
+        {
+          topic: "⚔️ CHEFÃO FINAL • ETAPA 3: Período Misto",
+          question: "Golpe Final! Analise a relação entre as orações destacadas no período abaixo:",
+          sentence: "“Quando o sinal tocou, todos perceberam QUE A AVENTURA HAVIA TERMINADO.”",
+          options: [
+            "Subordinada Substantiva Objetiva Direta (completa o verbo 'perceberam').",
+            "Subordinada Adjetiva Restritiva.",
+            "Coordenada Sindética Aditiva.",
+            "Subordinada Adverbial Temporal."
+          ],
+          correct: 0,
+          explanation: "Na oração 'todos perceberam [isso]', o verbo 'perceber' é transitivo direto e exige um complemento. A oração 'que a aventura havia terminado' exerce o papel de Objeto Direto -> Subordinada Substantiva Objetiva Direta!"
+        },
+        {
+          isWonder: true,
+          topic: "🌸 FLOR WONDER SUPREMA: Eliminando a Ambiguidade",
+          question: "Desafio Supremo! Qual reescrita elimina a ambiguidade sintática da frase abaixo?",
+          sentence: "“O professor encontrou o aluno na biblioteca preocupado com a prova.”",
+          options: [
+            "Preocupado com a prova, o professor encontrou o aluno na biblioteca.",
+            "O professor encontrou o aluno na biblioteca.",
+            "Na biblioteca o professor encontrou o aluno preocupado.",
+            "O professor e o aluno preocupado."
+          ],
+          correct: 0,
+          explanation: "Na frase original, o predicativo 'preocupado com a prova' poderia se referir tanto ao sujeito ('professor') quanto ao objeto ('aluno'). Ao deslocar 'Preocupado com a prova,' para o início junto ao sujeito, a ambiguidade é eliminada com clareza!"
+        }
+      ]
+    };
+
+    /**
+     * 6. ESTADO GLOBAL DO JOGO (SINGLE & MULTIPLAYER TURNS + PERSONAGENS ESCOLHIDOS)
+     */
+    const GameState = {
+      mode: 1,
+      players: [
+        { name: "Jogador 1", charId: "mario", coins: 0, score: 0, correct: 0 },
+        { name: "Jogador 2", charId: "peach", coins: 0, score: 0, correct: 0 }
+      ],
+      currentTurn: 0,
+      unlockedWorlds: [true, false, false, false],
+      completedWorlds: [false, false, false, false],
+      wonderSeeds: [false, false, false, false],
+
+      setMode(m) {
+        this.mode = m;
+        const btn1 = document.getElementById('mode-1p');
+        const btn2 = document.getElementById('mode-2p');
+        const p2Wrap = document.getElementById('p2-input-wrapper');
+
+        if (m === 1) {
+          btn1.className = "py-2.5 px-3 rounded-2xl border-3 border-slate-900 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 bg-emerald-400 text-slate-900 shadow-md transition";
+          btn2.className = "py-2.5 px-3 rounded-2xl border-3 border-slate-900 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+          p2Wrap.classList.add('hidden');
+        } else {
+          btn2.className = "py-2.5 px-3 rounded-2xl border-3 border-slate-900 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 bg-pink-400 text-slate-900 shadow-md transition";
+          btn1.className = "py-2.5 px-3 rounded-2xl border-3 border-slate-900 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+          p2Wrap.classList.remove('hidden');
+        }
+      },
+
+      initPlayersFromInputs() {
+        const n1 = document.getElementById('input-p1').value.trim() || "Jogador 1";
+        const n2 = document.getElementById('input-p2').value.trim() || "Jogador 2";
+        this.players[0].name = n1;
+        this.players[1].name = n2;
+      },
+
+      getActivePlayer() {
+        return this.mode === 1 ? this.players[0] : this.players[this.currentTurn];
+      },
+
+      getActiveCharacterData() {
+        const p = this.getActivePlayer();
+        return CHARACTERS.find(c => c.id === p.charId) || CHARACTERS[0];
+      },
+
+      addReward(coins, points, isCorrectAnswer = false) {
+        const p = this.getActivePlayer();
+        p.coins += coins;
+        p.score += points;
+        if (isCorrectAnswer) p.correct += 1;
+        UI.updateHUDs();
+      },
+
+      nextTurn() {
+        if (this.mode === 2) {
+          this.currentTurn = this.currentTurn === 0 ? 1 : 0;
+          UI.updateHUDs();
+        }
+      },
+
+      unlockAllDemo() {
+        this.unlockedWorlds = [true, true, true, true];
+        SoundEngine.playWonder();
+        UI.refreshMap();
+      },
+
+      resetFullGame() {
+        this.players[0].coins = 0;
+        this.players[0].score = 0;
+        this.players[0].correct = 0;
+        this.players[1].coins = 0;
+        this.players[1].score = 0;
+        this.players[1].correct = 0;
+        this.currentTurn = 0;
+        this.unlockedWorlds = [true, false, false, false];
+        this.completedWorlds = [false, false, false, false];
+        this.wonderSeeds = [false, false, false, false];
+        UI.showScreen('screen-start');
+      }
+    };
+
+    /**
+     * 7. SISTEMA DE PERGUNTAS E FEEDBACK PEDAGÓGICO
+     */
+    const QuestionSystem = {
+      activeQuestion: null,
+      activeBlockRef: null,
+      answered: false,
+
+      triggerQuestion(questionObj, blockRef) {
+        LevelEngine.paused = true;
+        LevelEngine.keys.left = false;
+        LevelEngine.keys.right = false;
+
+        this.activeQuestion = questionObj;
+        this.activeBlockRef = blockRef;
+        this.answered = false;
+
+        const activeP = GameState.getActivePlayer();
+        const charData = GameState.getActiveCharacterData();
+
+        const badge = document.getElementById('q-badge');
+        if (questionObj.isWonder) {
+          badge.textContent = "🌸 DESAFIO SURPRESA FLOR WONDER (2x MOEDAS)";
+          badge.className = "wonder-rainbow text-slate-950 font-wonder text-xs sm:text-sm font-black px-3.5 py-1 rounded-full border-2 border-slate-900";
+        } else {
+          badge.textContent = "❓ BLOCO DE DESAFIO SINTÁTICO";
+          badge.className = "bg-amber-400 text-slate-950 font-wonder text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full border-2 border-slate-900";
+        }
+
+        const turnBadge = document.getElementById('q-turn-badge');
+        turnBadge.textContent = `🎯 ${activeP.name} (${charData.name})`;
+
+        document.getElementById('q-topic').textContent = questionObj.topic;
+        document.getElementById('q-text').textContent = questionObj.question;
+        document.getElementById('q-sentence-box').textContent = questionObj.sentence;
+
+        const optionsDiv = document.getElementById('q-options');
+        optionsDiv.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+
+        questionObj.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.className = "w-full text-left p-3.5 rounded-2xl border-3 border-slate-300 hover:border-indigo-500 hover:bg-indigo-50 font-bold text-slate-800 text-xs sm:text-sm transition flex items-start gap-3";
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-xl bg-slate-900 text-white font-wonder flex items-center justify-center shrink-0 text-sm">${letters[idx]}</span>
+            <span class="pt-0.5">${optText}</span>
+          `;
+          btn.onclick = () => this.submitAnswer(idx, btn);
+          optionsDiv.appendChild(btn);
+        });
+
+        document.getElementById('q-feedback').classList.add('hidden');
+        document.getElementById('q-continue-btn').classList.add('hidden');
+        document.getElementById('modal-question').classList.remove('hidden');
+      },
+
+      submitAnswer(selectedIndex, clickedBtn) {
+        if (this.answered) return;
+        this.answered = true;
+
+        const q = this.activeQuestion;
+        const isCorrect = selectedIndex === q.correct;
+        const optionButtons = document.getElementById('q-options').querySelectorAll('button');
+        const letters = ['A', 'B', 'C', 'D'];
+
+        optionButtons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === q.correct) {
+            btn.className = "w-full text-left p-3.5 rounded-2xl border-3 border-emerald-600 bg-emerald-100 font-extrabold text-emerald-950 text-xs sm:text-sm flex items-start gap-3";
+          } else if (idx === selectedIndex && !isCorrect) {
+            btn.className = "w-full text-left p-3.5 rounded-2xl border-3 border-rose-600 bg-rose-100 font-extrabold text-rose-950 text-xs sm:text-sm flex items-start gap-3";
+          } else {
+            btn.classList.add('opacity-55');
+          }
+        });
+
+        const fbBox = document.getElementById('q-feedback');
+        const fbIcon = document.getElementById('q-fb-icon');
+        const fbTitle = document.getElementById('q-fb-title');
+        const fbCorrect = document.getElementById('q-fb-correct');
+        const fbExp = document.getElementById('q-fb-explanation');
+
+        fbBox.classList.remove('hidden');
+
+        const multiplier = (LevelEngine.wonderActive || q.isWonder) ? 2 : 1;
+        const coinReward = (q.isWonder ? 30 : 15) * multiplier;
+        const pointReward = (q.isWonder ? 200 : 100) * multiplier;
+
+        if (isCorrect) {
+          SoundEngine.playCorrect();
+          LevelEngine.player.animState = 'celebrate';
+          LevelEngine.player.overrideStateTimer = 1.4;
+
+          fbBox.className = "rounded-2xl border-3 border-emerald-500 bg-emerald-50 text-emerald-950 p-4 mb-4";
+          fbIcon.textContent = "🎉";
+          fbTitle.textContent = `Excelente, ${GameState.getActivePlayer().name}! +${coinReward} Moedas e +${pointReward} pts!`;
+          fbCorrect.textContent = `✅ Resposta Correta: Alternativa ${letters[q.correct]}`;
+
+          GameState.addReward(coinReward, pointReward, true);
+
+          if (this.activeBlockRef) {
+            this.activeBlockRef.solved = true;
+          }
+          if (q.isWonder) {
+            GameState.wonderSeeds[LevelEngine.currentWorldIdx] = true;
+            LevelEngine.spawnParticles(LevelEngine.player.x, LevelEngine.player.y, '#ec4899', 30);
+          } else {
+            LevelEngine.spawnParticles(LevelEngine.player.x, LevelEngine.player.y, '#facc15', 20);
+          }
+        } else {
+          SoundEngine.playWrong();
+          LevelEngine.player.animState = 'defeat';
+          LevelEngine.player.overrideStateTimer = 1.3;
+
+          fbBox.className = "rounded-2xl border-3 border-rose-500 bg-rose-50 text-rose-950 p-4 mb-4";
+          fbIcon.textContent = "💡";
+          fbTitle.textContent = "Quase lá! Veja a análise gramatical:";
+          fbCorrect.textContent = `✔️ A alternativa correta é a ${letters[q.correct]}: "${q.options[q.correct]}"`;
+          if (this.activeBlockRef) {
+            this.activeBlockRef.solved = true;
+          }
+        }
+
+        fbExp.textContent = `📖 Explicação Gramatical: ${q.explanation}`;
+        document.getElementById('q-continue-btn').classList.remove('hidden');
+
+        GameState.nextTurn();
+        LevelEngine.updateLevelHUD();
+      },
+
+      closeQuestionModal() {
+        document.getElementById('modal-question').classList.add('hidden');
+        LevelEngine.paused = false;
+
+        const totalBlocks = LevelEngine.questionBlocks.length;
+        const solvedBlocks = LevelEngine.questionBlocks.filter(b => b.solved).length;
+        if (solvedBlocks >= totalBlocks && !LevelEngine.portalOpen) {
+          LevelEngine.portalOpen = true;
+          SoundEngine.playWonder();
+          UI.showToast("🌟 Todos os blocos resolvidos! O Portal de Saída foi aberto no final da fase!");
+        }
+      }
+    };
+
+    /**
+     * 8. MOTOR DE PLATAFORMA 2D COM MÁQUINA DE ESTADOS DE ANIMAÇÃO (8 ESTADOS)
+     */
+    const LevelEngine = {
+      canvas: null,
+      ctx: null,
+      animId: null,
+      currentWorldIdx: 0,
+      paused: false,
+      wonderActive: false,
+      portalOpen: false,
+      cameraX: 0,
+      levelWidth: 3400,
+      gravity: 0.62,
+
+      keys: { left: false, right: false, jump: false },
+
+      player: {
+        x: 90,
+        y: 200,
+        w: 44,
+        h: 52,
+        vx: 0,
+        vy: 0,
+        baseSpeed: 5.5,
+        baseJump: -13.6,
+        grounded: false,
+        wasGrounded: false,
+        facing: 1,
+        animState: 'idle',
+        animTimer: 0,
+        landTimer: 0,
+        overrideStateTimer: 0
+      },
+
+      platforms: [],
+      coins: [],
+      questionBlocks: [],
+      wonderFlower: null,
+      enemies: [],
+      particles: [],
+      portal: { x: 3220, y: 0, w: 64, h: 96 },
+
+      worldThemes: [
+        {
+          name: "Mundo 1: Vale do Sujeito e Predicado",
+          skyTop: "#38bdf8",
+          skyBottom: "#bae6fd",
+          hillColor: "#22c55e",
+          groundTop: "#16a34a",
+          groundBody: "#92400e",
+          platColor: "#f59e0b"
+        },
+        {
+          name: "Mundo 2: Caverna dos Termos Integrantes",
+          skyTop: "#1e1b4b",
+          skyBottom: "#4c1d95",
+          hillColor: "#5b21b6",
+          groundTop: "#8b5cf6",
+          groundBody: "#312e81",
+          platColor: "#c084fc"
+        },
+        {
+          name: "Mundo 3: Pico das Orações Compostas",
+          skyTop: "#f97316",
+          skyBottom: "#fde047",
+          hillColor: "#fb923c",
+          groundTop: "#facc15",
+          groundBody: "#b45309",
+          platColor: "#38bdf8"
+        },
+        {
+          name: "Castelo Final: Fortaleza da Sintaxe Suprema",
+          skyTop: "#450a0a",
+          skyBottom: "#991b1b",
+          hillColor: "#7f1d1d",
+          groundTop: "#ef4444",
+          groundBody: "#1f2937",
+          platColor: "#fbbf24"
+        }
+      ],
+
+      initCanvas() {
+        this.canvas = document.getElementById('game-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resizeCanvas();
+        window.addEventListener('resize', () => this.resizeCanvas());
+        this.bindControls();
+      },
+
+      resizeCanvas() {
+        if (!this.canvas) return;
+        const wrapper = document.getElementById('canvas-wrapper');
+        this.canvas.width = wrapper.clientWidth || window.innerWidth;
+        this.canvas.height = wrapper.clientHeight || (window.innerHeight - 60);
+      },
+
+      bindControls() {
+        window.addEventListener('keydown', (e) => {
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.keys.left = true;
+          if (e.code === 'ArrowRight' || e.code === 'KeyD') this.keys.right = true;
+          if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
+            if (!this.keys.jump && !this.paused) this.tryJump();
+            this.keys.jump = true;
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.keys.left = false;
+          if (e.code === 'ArrowRight' || e.code === 'KeyD') this.keys.right = false;
+          if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
+            // Variable jump cut when releasing jump button early
+            if (this.player.vy < -4.5) {
+              this.player.vy *= 0.65;
+            }
+            this.keys.jump = false;
+          }
+        });
+
+        const bindBtn = (id, keyName, isJump = false) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const start = (e) => {
+            e.preventDefault();
+            if (isJump && !this.paused) this.tryJump();
+            this.keys[keyName] = true;
+          };
+          const end = (e) => {
+            e.preventDefault();
+            if (isJump && this.player.vy < -4.5) {
+              this.player.vy *= 0.65;
+            }
+            this.keys[keyName] = false;
+          };
+          el.addEventListener('touchstart', start, { passive: false });
+          el.addEventListener('touchend', end, { passive: false });
+          el.addEventListener('mousedown', start);
+          el.addEventListener('mouseup', end);
+          el.addEventListener('mouseleave', end);
+        };
+
+        bindBtn('touch-left', 'left');
+        bindBtn('touch-right', 'right');
+        bindBtn('touch-jump', 'jump', true);
+      },
+
+      tryJump() {
+        if (this.player.grounded) {
+          const charData = GameState.getActiveCharacterData();
+          this.player.vy = this.player.baseJump * charData.jumpMult;
+          this.player.grounded = false;
+          this.player.animState = 'jump';
+          SoundEngine.playJump(charData.id);
+          this.spawnParticles(this.player.x + this.player.w / 2, this.player.y + this.player.h, '#ffffff', 8);
+        }
+      },
+
+      startLevel(worldIdx) {
+        if (!GameState.unlockedWorlds[worldIdx]) {
+          SoundEngine.playWrong();
+          return;
+        }
+        SoundEngine.init();
+        SoundEngine.startBGM();
+        SoundEngine.setWonderTempo(false);
+
+        this.currentWorldIdx = worldIdx;
+        this.paused = false;
+        this.wonderActive = false;
+        this.portalOpen = false;
+        document.getElementById('hud-wonder-badge').classList.add('hidden');
+
+        UI.showScreen('screen-game');
+        this.resizeCanvas();
+        this.buildLevelLayout(worldIdx);
+        this.updateLevelHUD();
+
+        const charData = GameState.getActiveCharacterData();
+        UI.showToast(`🎮 ${charData.name} em ${this.worldThemes[worldIdx].name} — Resolva todos os blocos (?)!`);
+
+        if (this.animId) cancelAnimationFrame(this.animId);
+        this.loop();
+      },
+
+      buildLevelLayout(worldIdx) {
+        const H = this.canvas.height;
+        const groundY = H - 70;
+        this.levelWidth = 3400;
+
+        this.player.x = 80;
+        this.player.y = groundY - 80;
+        this.player.vx = 0;
+        this.player.vy = 0;
+        this.player.grounded = false;
+        this.player.wasGrounded = false;
+        this.player.animState = 'idle';
+        this.player.animTimer = 0;
+        this.player.landTimer = 0;
+        this.player.overrideStateTimer = 0;
+        this.cameraX = 0;
+        this.particles = [];
+
+        this.platforms = [
+          { x: 0, y: groundY, w: 720, h: 80, isGround: true },
+          { x: 830, y: groundY, w: 680, h: 80, isGround: true },
+          { x: 1620, y: groundY, w: 740, h: 80, isGround: true },
+          { x: 2470, y: groundY, w: 930, h: 80, isGround: true },
+
+          { x: 260, y: groundY - 115, w: 160, h: 24, isGround: false },
+          { x: 510, y: groundY - 190, w: 170, h: 24, isGround: false },
+          { x: 740, y: groundY - 110, w: 110, h: 24, isGround: false },
+          { x: 960, y: groundY - 125, w: 180, h: 24, isGround: false },
+          { x: 1230, y: groundY - 200, w: 180, h: 24, isGround: false },
+          { x: 1520, y: groundY - 115, w: 110, h: 24, isGround: false },
+          { x: 1760, y: groundY - 130, w: 190, h: 24, isGround: false },
+          { x: 2040, y: groundY - 210, w: 190, h: 24, isGround: false },
+          { x: 2370, y: groundY - 115, w: 110, h: 24, isGround: false },
+          { x: 2620, y: groundY - 135, w: 200, h: 24, isGround: false },
+          { x: 2900, y: groundY - 195, w: 180, h: 24, isGround: false }
+        ];
+
+        const bankKey = `world${worldIdx}`;
+        const questions = QUESTION_BANK[bankKey];
+        const normalQuestions = questions.filter(q => !q.isWonder);
+        const wonderQuestion = questions.find(q => q.isWonder);
+
+        const blockPositions = [
+          { x: 320, y: groundY - 220 },
+          { x: 1030, y: groundY - 230 },
+          { x: 1830, y: groundY - 235 },
+          { x: 2700, y: groundY - 240 }
+        ];
+
+        this.questionBlocks = normalQuestions.map((qObj, i) => ({
+          x: blockPositions[i % blockPositions.length].x,
+          y: blockPositions[i % blockPositions.length].y,
+          w: 44,
+          h: 44,
+          solved: false,
+          bobOffset: i * 1.2,
+          question: qObj
+        }));
+
+        this.wonderFlower = {
+          x: 2110,
+          y: groundY - 262,
+          w: 44,
+          h: 44,
+          collected: false,
+          question: wonderQuestion
+        };
+
+        this.coins = [];
+        const coinCoords = [
+          [160, groundY - 45], [205, groundY - 45],
+          [300, groundY - 155], [345, groundY - 155],
+          [550, groundY - 230], [595, groundY - 230], [640, groundY - 230],
+          [900, groundY - 45], [945, groundY - 45],
+          [1270, groundY - 240], [1315, groundY - 240], [1360, groundY - 240],
+          [1690, groundY - 45], [1735, groundY - 45],
+          [2060, groundY - 250], [2180, groundY - 250],
+          [2540, groundY - 45], [2585, groundY - 45],
+          [2930, groundY - 235], [2975, groundY - 235], [3020, groundY - 235]
+        ];
+        coinCoords.forEach(([cx, cy]) => {
+          this.coins.push({ x: cx, y: cy, r: 13, collected: false });
+        });
+
+        this.enemies = [
+          { x: 480, y: groundY - 36, w: 38, h: 36, minX: 400, maxX: 670, vx: 1.8 + worldIdx * 0.3, alive: true, label: "ERRO" },
+          { x: 1120, y: groundY - 36, w: 38, h: 36, minX: 920, maxX: 1440, vx: -2.0 - worldIdx * 0.3, alive: true, label: "AMBIG." },
+          { x: 1950, y: groundY - 36, w: 38, h: 36, minX: 1700, maxX: 2280, vx: 2.2 + worldIdx * 0.3, alive: true, label: "VÍCIO" },
+          { x: 2780, y: groundY - 36, w: 38, h: 36, minX: 2550, maxX: 3080, vx: -2.4 - worldIdx * 0.3, alive: true, label: "SOLEC." }
+        ];
+
+        this.portal = {
+          x: 3220,
+          y: groundY - 105,
+          w: 70,
+          h: 105
+        };
+      },
+
+      spawnParticles(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 8,
+            vy: (Math.random() - 0.8) * 8,
+            size: Math.random() * 6 + 3,
+            color,
+            life: 1.0
+          });
+        }
+      },
+
+      updateLevelHUD() {
+        const theme = this.worldThemes[this.currentWorldIdx];
+        document.getElementById('hud-world-name').textContent = theme.name;
+        const solvedCount = this.questionBlocks.filter(b => b.solved).length;
+        document.getElementById('hud-quest-progress').textContent = `Blocos (?) Resolvidos: ${solvedCount}/${this.questionBlocks.length}`;
+        UI.updateHUDs();
+      },
+
+      pauseAndStudy() {
+        this.paused = true;
+        UI.openModal('modal-study');
+      },
+
+      exitToMap() {
+        this.paused = true;
+        SoundEngine.setWonderTempo(false);
+        if (this.animId) cancelAnimationFrame(this.animId);
+        UI.showScreen('screen-map');
+      },
+
+      completeCurrentWorld() {
+        this.paused = true;
+        SoundEngine.setWonderTempo(false);
+        SoundEngine.playCorrect();
+
+        const idx = this.currentWorldIdx;
+        GameState.completedWorlds[idx] = true;
+        GameState.addReward(25, 150, false);
+
+        if (idx < 3) {
+          GameState.unlockedWorlds[idx + 1] = true;
+          UI.showScreen('screen-map');
+          UI.showToast(`🎉 ${this.worldThemes[idx].name} concluído! Próximo mundo desbloqueado!`);
+        } else {
+          UI.showVictory();
+        }
+      },
+
+      update() {
+        const p = this.player;
+        const dt = 1 / 60;
+        p.animTimer += dt;
+
+        if (p.overrideStateTimer > 0) {
+          p.overrideStateTimer -= dt;
+        }
+
+        if (this.paused) return;
+
+        const H = this.canvas.height;
+        const charData = GameState.getActiveCharacterData();
+        const maxSpeed = p.baseSpeed * charData.speedMult;
+
+        // Smooth Acceleration (Walk -> Run transition)
+        if (this.keys.left) {
+          p.vx = Math.max(-maxSpeed, p.vx - 0.52);
+          p.facing = -1;
+        } else if (this.keys.right) {
+          p.vx = Math.min(maxSpeed, p.vx + 0.52);
+          p.facing = 1;
+        } else {
+          p.vx *= 0.80;
+          if (Math.abs(p.vx) < 0.15) p.vx = 0;
+        }
+
+        p.x += p.vx;
+        if (p.x < 10) p.x = 10;
+        if (p.x + p.w > this.levelWidth - 10) p.x = this.levelWidth - 10 - p.w;
+
+        // Gravity & Flutter Descent for Peach / Yoshi / Rosalina / Luigi
+        let currentGravity = this.gravity;
+        if (p.vy > 0 && this.keys.jump && charData.flutter) {
+          currentGravity = this.gravity * 0.42; // Graceful float / flutter descent
+        }
+        p.vy += currentGravity;
+        if (p.vy > 14) p.vy = 14;
+
+        p.y += p.vy;
+        p.wasGrounded = p.grounded;
+        p.grounded = false;
+
+        // Platform Collisions
+        for (const plat of this.platforms) {
+          if (
+            p.x + p.w > plat.x + 6 &&
+            p.x < plat.x + plat.w - 6 &&
+            p.y + p.h >= plat.y &&
+            p.y + p.h - p.vy <= plat.y + 15 &&
+            p.vy >= 0
+          ) {
+            p.y = plat.y - p.h;
+            p.vy = 0;
+            p.grounded = true;
+          }
+        }
+
+        // Trigger Landing Squash-and-Stretch Animation upon touchdown
+        if (p.grounded && !p.wasGrounded) {
+          p.landTimer = 0.22;
+          this.spawnParticles(p.x + p.w / 2, p.y + p.h, '#e2e8f0', 6);
+        }
+        if (p.landTimer > 0) p.landTimer -= dt;
+
+        // Update 8-State Animation State Machine
+        if (p.overrideStateTimer <= 0) {
+          if (!p.grounded) {
+            p.animState = p.vy < 0 ? 'jump' : 'fall';
+          } else if (p.landTimer > 0) {
+            p.animState = 'land';
+          } else if (Math.abs(p.vx) >= maxSpeed * 0.72) {
+            p.animState = 'run';
+            // Running dust / Daisy flower petals
+            if (Math.random() < 0.22) {
+              const dustColor = charData.id === 'daisy' ? '#fb923c' : (charData.id === 'rosalina' ? '#38bdf8' : '#f8fafc');
+              this.spawnParticles(p.x + p.w / 2, p.y + p.h - 2, dustColor, 1);
+            }
+          } else if (Math.abs(p.vx) > 0.25) {
+            p.animState = 'walk';
+          } else {
+            p.animState = 'idle';
+          }
+        }
+
+        // Fall into Pit Respawn
+        if (p.y > H + 60) {
+          SoundEngine.playWrong();
+          p.x = Math.max(80, p.x - 240);
+          p.y = 80;
+          p.vy = 0;
+          p.animState = 'defeat';
+          p.overrideStateTimer = 0.8;
+          UI.showToast("⚠️ Cuidado com o buraco! Continue avançando!");
+        }
+
+        // Camera Follow
+        const targetCam = p.x - this.canvas.width * 0.35;
+        this.cameraX += (targetCam - this.cameraX) * 0.12;
+        this.cameraX = Math.max(0, Math.min(this.levelWidth - this.canvas.width, this.cameraX));
+
+        // Coin Collection
+        for (const c of this.coins) {
+          if (c.collected) continue;
+          const dx = (p.x + p.w / 2) - c.x;
+          const dy = (p.y + p.h / 2) - c.y;
+          if (Math.hypot(dx, dy) < c.r + 24) {
+            c.collected = true;
+            SoundEngine.playCoin();
+            const val = this.wonderActive ? 2 : 1;
+            GameState.addReward(val, 10 * val, false);
+            this.spawnParticles(c.x, c.y, '#fde047', 10);
+          }
+        }
+
+        // Question Blocks (?) Collision
+        for (const b of this.questionBlocks) {
+          if (
+            p.x + p.w > b.x &&
+            p.x < b.x + b.w &&
+            p.y + p.h > b.y &&
+            p.y < b.y + b.h
+          ) {
+            if (p.vy < 0 && p.y > b.y + b.h * 0.4) {
+              p.vy = 2;
+            }
+            if (!b.solved) {
+              SoundEngine.playBlockHit();
+              QuestionSystem.triggerQuestion(b.question, b);
+              return;
+            }
+          }
+        }
+
+        // Wonder Flower (🌸) Collision
+        if (this.wonderFlower && !this.wonderFlower.collected) {
+          const wf = this.wonderFlower;
+          if (
+            p.x + p.w > wf.x &&
+            p.x < wf.x + wf.w &&
+            p.y + p.h > wf.y &&
+            p.y < wf.y + wf.h
+          ) {
+            wf.collected = true;
+            this.wonderActive = true;
+            SoundEngine.playWonder();
+            SoundEngine.setWonderTempo(true);
+            document.getElementById('hud-wonder-badge').classList.remove('hidden');
+            this.spawnParticles(wf.x + 22, wf.y + 22, '#ec4899', 35);
+            QuestionSystem.triggerQuestion(wf.question, null);
+            return;
+          }
+        }
+
+        // Patrol Enemies ("Erros Gramaticais")
+        for (const en of this.enemies) {
+          if (!en.alive) continue;
+          en.x += en.vx;
+          if (en.x <= en.minX || en.x + en.w >= en.maxX) {
+            en.vx *= -1;
+          }
+
+          if (
+            p.x + p.w > en.x + 4 &&
+            p.x < en.x + en.w - 4 &&
+            p.y + p.h > en.y + 4 &&
+            p.y < en.y + en.h
+          ) {
+            if (p.vy > 0 && p.y + p.h - p.vy <= en.y + 18) {
+              en.alive = false;
+              p.vy = -10.5;
+              SoundEngine.playStomp();
+              GameState.addReward(5, 50, false);
+              this.spawnParticles(en.x + 19, en.y + 18, '#a855f7', 16);
+              UI.showToast("💥 Erro Gramatical corrigido! +5 Moedas!");
+            } else {
+              SoundEngine.playWrong();
+              p.vx = (p.x < en.x ? -1 : 1) * 10;
+              p.vy = -7;
+              p.animState = 'defeat';
+              p.overrideStateTimer = 0.7;
+              UI.showToast("👾 Cuidado com o Erro Gramatical! Pule em cima dele!");
+            }
+          }
+        }
+
+        // End Portal Collision
+        const pt = this.portal;
+        if (
+          p.x + p.w > pt.x + 10 &&
+          p.x < pt.x + pt.w - 10 &&
+          p.y + p.h > pt.y
+        ) {
+          if (this.portalOpen) {
+            this.completeCurrentWorld();
+            return;
+          } else {
+            p.x = pt.x - p.w - 4;
+            UI.showToast("🔒 Resolva todos os Blocos (?) da fase para abrir o Portal!");
+          }
+        }
+
+        // Update Particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const ptc = this.particles[i];
+          ptc.x += ptc.vx;
+          ptc.y += ptc.vy;
+          ptc.vy += 0.25;
+          ptc.life -= 0.03;
+          if (ptc.life <= 0) this.particles.splice(i, 1);
+        }
+      },
+
+      draw() {
+        const ctx = this.ctx;
+        const W = this.canvas.width;
+        const H = this.canvas.height;
+        const theme = this.worldThemes[this.currentWorldIdx];
+        const time = Date.now() * 0.004;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Sky Background
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        if (this.wonderActive) {
+          const hue1 = (Date.now() * 0.08) % 360;
+          const hue2 = (hue1 + 90) % 360;
+          grad.addColorStop(0, `hsl(${hue1}, 85%, 55%)`);
+          grad.addColorStop(1, `hsl(${hue2}, 90%, 72%)`);
+        } else {
+          grad.addColorStop(0, theme.skyTop);
+          grad.addColorStop(1, theme.skyBottom);
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Parallax Clouds & Hills
+        ctx.save();
+        for (let i = 0; i < 8; i++) {
+          const cx = ((i * 480 - this.cameraX * 0.25) % (W + 400)) - 100;
+          const cy = 70 + (i % 3) * 35;
+          ctx.fillStyle = "rgba(255,255,255,0.45)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+          ctx.arc(cx + 28, cy - 8, 38, 0, Math.PI * 2);
+          ctx.arc(cx + 58, cy, 30, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = 0; i < 10; i++) {
+          const hx = ((i * 520 - this.cameraX * 0.45) % (W + 600)) - 200;
+          ctx.fillStyle = theme.hillColor;
+          ctx.globalAlpha = 0.35;
+          ctx.beginPath();
+          ctx.arc(hx + 150, H - 50, 180, Math.PI, 0);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(-this.cameraX, 0);
+
+        // 2. Platforms & Ground
+        for (const plat of this.platforms) {
+          if (plat.isGround) {
+            ctx.fillStyle = theme.groundBody;
+            ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+            ctx.fillStyle = theme.groundTop;
+            ctx.fillRect(plat.x, plat.y, plat.w, 18);
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+          } else {
+            ctx.fillStyle = theme.platColor;
+            ctx.beginPath();
+            ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 10);
+            ctx.fill();
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+        }
+
+        // 3. Coins
+        for (const c of this.coins) {
+          if (c.collected) continue;
+          const spinW = Math.abs(Math.cos(time + c.x * 0.02)) * c.r + 3;
+          ctx.fillStyle = "#facc15";
+          ctx.beginPath();
+          ctx.ellipse(c.x, c.y + Math.sin(time * 1.5 + c.x) * 4, spinW, c.r, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#854d0e";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // 4. Question Blocks (?)
+        for (const b of this.questionBlocks) {
+          const bob = b.solved ? 0 : Math.sin(time * 2 + b.bobOffset) * 4;
+          const by = b.y + bob;
+
+          ctx.fillStyle = b.solved ? "#94a3b8" : "#fbbf24";
+          ctx.beginPath();
+          ctx.roundRect(b.x, by, b.w, b.h, 10);
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+
+          ctx.fillStyle = b.solved ? "#475569" : "#1e1b4b";
+          ctx.font = "900 24px Fredoka, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(b.solved ? "✓" : "?", b.x + b.w / 2, by + b.h / 2 + 2);
+        }
+
+        // 5. Wonder Flower (🌸)
+        if (this.wonderFlower && !this.wonderFlower.collected) {
+          const wf = this.wonderFlower;
+          const floatY = wf.y + Math.sin(time * 2.5) * 6;
+          const cx = wf.x + wf.w / 2;
+          const cy = floatY + wf.h / 2;
+
+          ctx.fillStyle = "rgba(236, 72, 153, 0.35)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 30 + Math.sin(time * 4) * 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          const petalColors = ["#38bdf8", "#f472b6", "#a78bfa", "#34d399", "#fb923c"];
+          for (let i = 0; i < 5; i++) {
+            const ang = (i * Math.PI * 2) / 5 + time * 0.8;
+            ctx.fillStyle = petalColors[i];
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(ang) * 12, cy + Math.sin(ang) * 12, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 6. Patrol Enemies ("Erros Gramaticais")
+        for (const en of this.enemies) {
+          if (!en.alive) continue;
+          ctx.fillStyle = "#7e22ce";
+          ctx.beginPath();
+          ctx.roundRect(en.x, en.y, en.w, en.h, 12);
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(en.x + 8, en.y + 9, 7, 7);
+          ctx.fillRect(en.x + 23, en.y + 9, 7, 7);
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(en.x + 10, en.y + 11, 3, 4);
+          ctx.fillRect(en.x + 25, en.y + 11, 3, 4);
+
+          ctx.fillStyle = "#fef08a";
+          ctx.font = "900 9px Nunito, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(en.label, en.x + en.w / 2, en.y + 30);
+        }
+
+        // 7. End Portal
+        const pt = this.portal;
+        ctx.fillStyle = this.portalOpen ? "#10b981" : "#475569";
+        ctx.beginPath();
+        ctx.roundRect(pt.x, pt.y, pt.w, pt.h, [35, 35, 6, 6]);
+        ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 13px Fredoka, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(this.portalOpen ? "SAÍDA" : "🔒", pt.x + pt.w / 2, pt.y + pt.h / 2);
+
+        // 8. Animated Selected Character Sprite (72x72 drawn onto player hitbox)
+        const p = this.player;
+        const activeP = GameState.getActivePlayer();
+        const charData = GameState.getActiveCharacterData();
+
+        SpriteAnimator.drawFrame(
+          ctx,
+          charData.id,
+          p.animState,
+          p.animTimer,
+          p.x - 14,
+          p.y - 16,
+          72,
+          72,
+          p.facing
+        );
+
+        // Floating Player & Character Name Tag
+        ctx.save();
+        ctx.translate(p.x + p.w / 2, p.y - 18);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.beginPath();
+        ctx.roundRect(-42, -12, 84, 17, 8);
+        ctx.fill();
+        ctx.fillStyle = "#fde047";
+        ctx.font = "800 10px Nunito, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${activeP.name} (${charData.name})`, 0, 0);
+        ctx.restore();
+
+        // 9. Particles
+        for (const ptc of this.particles) {
+          ctx.globalAlpha = ptc.life;
+          ctx.fillStyle = ptc.color;
+          ctx.beginPath();
+          ctx.arc(ptc.x, ptc.y, ptc.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+      },
+
+      loop() {
+        this.update();
+        this.draw();
+        this.animId = requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    /**
+     * 9. CONTROLADOR DE INTERFACE (TELAS, MODAIS, ANIMAÇÃO DE FUNDO E PLACAR)
+     */
+    const UI = {
+      toastTimeout: null,
+      mapHeroAnimId: null,
+      victoryHeroAnimId: null,
+
+      showScreen(screenId) {
+        ['screen-start', 'screen-charselect', 'screen-map', 'screen-game', 'screen-victory'].forEach(id => {
+          document.getElementById(id).classList.add('hidden');
+        });
+        document.getElementById(screenId).classList.remove('hidden');
+
+        if (screenId === 'screen-map') {
+          this.refreshMap();
+          this.startMapHeroLoop();
+        }
+      },
+
+      openCharacterSelect() {
+        SoundEngine.init();
+        SoundEngine.startBGM();
+        GameState.initPlayersFromInputs();
+        this.showScreen('screen-charselect');
+        CharacterSelectUI.open();
+      },
+
+      startMapHeroLoop() {
+        if (this.mapHeroAnimId) cancelAnimationFrame(this.mapHeroAnimId);
+        const canvas = document.getElementById('map-hero-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        const render = () => {
+          if (document.getElementById('screen-map').classList.contains('hidden')) return;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const charData = GameState.getActiveCharacterData();
+          SpriteAnimator.drawFrame(ctx, charData.id, 'walk', Date.now() * 0.001, 2, 0, 60, 60, 1);
+          this.mapHeroAnimId = requestAnimationFrame(render);
+        };
+        render();
+      },
+
+      openModal(modalId) {
+        if (modalId === 'modal-study') {
+          this.selectStudyTab(0);
+        }
+        document.getElementById(modalId).classList.remove('hidden');
+      },
+
+      closeModal(modalId) {
+        document.getElementById(modalId).classList.add('hidden');
+        if (!document.getElementById('screen-game').classList.contains('hidden') &&
+            document.getElementById('modal-question').classList.contains('hidden')) {
+          LevelEngine.paused = false;
+        }
+      },
+
+      showToast(msg) {
+        const toast = document.getElementById('game-toast');
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0');
+        clearTimeout(this.toastTimeout);
+        this.toastTimeout = setTimeout(() => {
+          toast.classList.add('opacity-0');
+        }, 3600);
+      },
+
+      updateHUDs() {
+        const p1 = GameState.players[0];
+        const p2 = GameState.players[1];
+        const c1 = CHARACTERS.find(c => c.id === p1.charId) || CHARACTERS[0];
+        const c2 = CHARACTERS.find(c => c.id === p2.charId) || CHARACTERS[2];
+        const activeP = GameState.getActivePlayer();
+        const activeChar = GameState.getActiveCharacterData();
+
+        const mapBoard = document.getElementById('map-scoreboard');
+        if (GameState.mode === 1) {
+          mapBoard.innerHTML = `
+            <div class="bg-slate-800 px-3 py-1 rounded-xl border border-slate-600">
+              ⭐ ${p1.name} (${c1.name}): <span class="text-yellow-300">🪙 ${p1.coins}</span> • <span class="text-emerald-300">${p1.score} pts</span>
+            </div>
+          `;
+        } else {
+          mapBoard.innerHTML = `
+            <div class="px-3 py-1 rounded-xl border-2 ${GameState.currentTurn === 0 ? 'border-yellow-400 bg-indigo-900' : 'border-slate-700 bg-slate-800'}">
+              🎮 ${p1.name} (${c1.name}): <span class="text-yellow-300">🪙 ${p1.coins}</span> (${p1.score} pts)
+            </div>
+            <div class="px-3 py-1 rounded-xl border-2 ${GameState.currentTurn === 1 ? 'border-yellow-400 bg-pink-900' : 'border-slate-700 bg-slate-800'}">
+              🌸 ${p2.name} (${c2.name}): <span class="text-yellow-300">🪙 ${p2.coins}</span> (${p2.score} pts)
+            </div>
+          `;
+        }
+
+        const gameStatus = document.getElementById('hud-player-status');
+        if (GameState.mode === 1) {
+          gameStatus.innerHTML = `
+            <span>⭐ ${p1.name} (${c1.name})</span>
+            <span class="text-yellow-300">🪙 ${p1.coins}</span>
+            <span class="text-emerald-300">⭐ ${p1.score}</span>
+          `;
+        } else {
+          gameStatus.innerHTML = `
+            <span class="text-amber-300">Turno: ${activeP.name} (${activeChar.name})</span>
+            <span class="text-slate-400">|</span>
+            <span>${c1.name}: ${p1.coins}🪙</span>
+            <span>${c2.name}: ${p2.coins}🪙</span>
+          `;
+        }
+      },
+
+      refreshMap() {
+        this.updateHUDs();
+        const seedCount = GameState.wonderSeeds.filter(Boolean).length;
+        document.getElementById('hud-seeds').textContent = seedCount;
+
+        const activeP = GameState.getActivePlayer();
+        const activeChar = GameState.getActiveCharacterData();
+        const sub = document.getElementById('map-hero-subtitle');
+        if (sub) {
+          sub.textContent = `Herói Ativo: ${activeChar.name} (${activeP.name})`;
+        }
+
+        for (let i = 0; i < 4; i++) {
+          const unlocked = GameState.unlockedWorlds[i];
+          const completed = GameState.completedWorlds[i];
+          const hasSeed = GameState.wonderSeeds[i];
+
+          const statusEl = document.getElementById(`status-world-${i}`);
+          const seedEl = document.getElementById(`seed-world-${i}`);
+          const btnEl = document.getElementById(`btn-world-${i}`);
+
+          if (statusEl) {
+            statusEl.textContent = completed ? '👑' : (unlocked ? '⭐' : '🔒');
+          }
+          if (seedEl) {
+            seedEl.textContent = hasSeed ? 'Semente: 🌸' : 'Semente: ❌';
+          }
+          if (btnEl) {
+            if (unlocked) {
+              btnEl.disabled = false;
+              btnEl.textContent = completed ? 'JOGAR NOVAMENTE' : 'ENTRAR NA FASE';
+              btnEl.className = "btn-wonder w-full bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-wonder text-lg font-bold py-2.5 rounded-2xl border-3 border-slate-900";
+            } else {
+              btnEl.disabled = true;
+              btnEl.textContent = 'BLOQUEADO';
+              btnEl.className = "w-full bg-slate-300 text-slate-600 font-wonder text-lg font-bold py-2.5 rounded-2xl border-3 border-slate-900 opacity-75 cursor-not-allowed";
+            }
+          }
+        }
+
+        const turnBanner = document.getElementById('map-turn-banner');
+        if (GameState.mode === 2) {
+          turnBanner.classList.remove('hidden');
+          document.getElementById('map-current-player').textContent = `${activeP.name} (${activeChar.name})`;
+        } else {
+          turnBanner.classList.add('hidden');
+        }
+      },
+
+      selectStudyTab(idx) {
+        document.querySelectorAll('.study-tab').forEach((btn, i) => {
+          if (i === idx) {
+            btn.className = "study-tab px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-emerald-500 text-white border-2 border-slate-900 shadow";
+          } else {
+            btn.className = "study-tab px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-slate-700 border-2 border-slate-300 hover:bg-slate-50";
+          }
+        });
+
+        const mod = STUDY_MODULES[idx];
+        const container = document.getElementById('study-content');
+        container.innerHTML = `
+          <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4">
+            <h4 class="font-wonder text-xl text-indigo-950 mb-1">${mod.title}</h4>
+            <p class="text-sm font-semibold text-slate-700">${mod.intro}</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${mod.topics.map(t => `
+              <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 shadow-sm">
+                <h5 class="font-wonder text-lg text-emerald-700 mb-2">📌 ${t.name}</h5>
+                <pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed">${t.desc}</pre>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="bg-amber-50 border-3 border-amber-400 rounded-2xl p-4">
+            <div class="text-xs font-black uppercase tracking-wider text-amber-800 mb-1">💡 Exemplo Resolvido Passo a Passo</div>
+            <p class="font-extrabold text-slate-900 text-sm sm:text-base mb-2">${mod.solvedExample.sentence}</p>
+            <pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm font-bold text-slate-800 bg-white/80 p-3 rounded-xl border border-amber-300">${mod.solvedExample.analysis}</pre>
+          </div>
+        `;
+      },
+
+      showVictory() {
+        this.showScreen('screen-victory');
+        const p1 = GameState.players[0];
+        const p2 = GameState.players[1];
+        const c1 = CHARACTERS.find(c => c.id === p1.charId) || CHARACTERS[0];
+        const c2 = CHARACTERS.find(c => c.id === p2.charId) || CHARACTERS[2];
+        const seeds = GameState.wonderSeeds.filter(Boolean).length;
+        const board = document.getElementById('victory-scoreboard');
+
+        // Animate Celebrating Character on Victory Podium
+        const vCanvas = document.getElementById('victory-hero-canvas');
+        const vCtx = vCanvas.getContext('2d');
+        const winnerCharId = (GameState.mode === 2 && p2.score > p1.score) ? c2.id : c1.id;
+
+        if (this.victoryHeroAnimId) cancelAnimationFrame(this.victoryHeroAnimId);
+        const animWinner = () => {
+          if (document.getElementById('screen-victory').classList.contains('hidden')) return;
+          vCtx.clearRect(0, 0, vCanvas.width, vCanvas.height);
+          SpriteAnimator.drawFrame(vCtx, winnerCharId, 'celebrate', Date.now() * 0.001, 10, 6, 90, 90, 1);
+          this.victoryHeroAnimId = requestAnimationFrame(animWinner);
+        };
+        animWinner();
+
+        if (GameState.mode === 1) {
+          board.innerHTML = `
+            <div class="font-wonder text-2xl text-indigo-900">🏆 ${p1.name} (${c1.name})</div>
+            <div class="grid grid-cols-3 gap-2 text-center pt-2">
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500 font-bold">Moedas</div>
+                <div class="font-wonder text-xl text-amber-600">🪙 ${p1.coins}</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500 font-bold">Pontuação</div>
+                <div class="font-wonder text-xl text-emerald-600">⭐ ${p1.score}</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500 font-bold">Sementes Wonder</div>
+                <div class="font-wonder text-xl text-pink-600">🌸 ${seeds}/4</div>
+              </div>
+            </div>
+          `;
+        } else {
+          const winnerText = p1.score > p2.score
+            ? `🏆 Vencedor(a): ${p1.name} (${c1.name})!`
+            : (p2.score > p1.score ? `🏆 Vencedor(a): ${p2.name} (${c2.name})!` : "🤝 Empate Épico!");
+
+          board.innerHTML = `
+            <div class="font-wonder text-2xl text-pink-600 mb-2">${winnerText}</div>
+            <div class="grid grid-cols-2 gap-3 text-left">
+              <div class="bg-white p-3 rounded-xl border-2 border-red-400">
+                <div class="font-wonder text-lg text-slate-900">🎮 ${p1.name} (${c1.name})</div>
+                <div class="text-sm font-bold text-slate-700">🪙 Moedas: ${p1.coins}</div>
+                <div class="text-sm font-bold text-emerald-700">⭐ Pontos: ${p1.score}</div>
+                <div class="text-sm font-bold text-indigo-700">✅ Acertos: ${p1.correct}</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border-2 border-pink-400">
+                <div class="font-wonder text-lg text-slate-900">🌸 ${p2.name} (${c2.name})</div>
+                <div class="text-sm font-bold text-slate-700">🪙 Moedas: ${p2.coins}</div>
+                <div class="text-sm font-bold text-emerald-700">⭐ Pontos: ${p2.score}</div>
+                <div class="text-sm font-bold text-indigo-700">✅ Acertos: ${p2.correct}</div>
+              </div>
+            </div>
+            <div class="text-xs font-extrabold text-pink-800 pt-1">🌸 Sementes Wonder Coletadas pela Equipe: ${seeds}/4</div>
+          `;
+        }
+
+        this.startConfetti();
+      },
+
+      startConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#facc15', '#ec4899', '#38bdf8', '#4ade80', '#a855f7'];
+        const pieces = Array.from({ length: 90 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 10 + 6,
+          h: Math.random() * 6 + 4,
+          vy: Math.random() * 3 + 2,
+          vx: (Math.random() - 0.5) * 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        function anim() {
+          if (document.getElementById('screen-victory').classList.contains('hidden')) return;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const p of pieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.y > canvas.height) p.y = -10;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+          }
+          requestAnimationFrame(anim);
+        }
+        anim();
+      },
+
+      initStartBgCanvas() {
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        };
+        resize();
+        window.addEventListener('resize', resize);
+
+        const clouds = Array.from({ length: 6 }, (_, i) => ({
+          x: i * 260,
+          y: 60 + (i % 3) * 55,
+          speed: 0.4 + (i % 2) * 0.25
+        }));
+
+        function drawBg() {
+          if (!document.getElementById('screen-start').classList.contains('hidden')) {
+            const W = canvas.width;
+            const H = canvas.height;
+            const g = ctx.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, "#0284c7");
+            g.addColorStop(0.65, "#38bdf8");
+            g.addColorStop(1, "#4ade80");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.fillStyle = "rgba(255,255,255,0.65)";
+            for (const c of clouds) {
+              c.x += c.speed;
+              if (c.x > W + 120) c.x = -120;
+              ctx.beginPath();
+              ctx.arc(c.x, c.y, 34, 0, Math.PI * 2);
+              ctx.arc(c.x + 30, c.y - 10, 42, 0, Math.PI * 2);
+              ctx.arc(c.x + 65, c.y, 32, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = "#22c55e";
+            ctx.beginPath();
+            ctx.arc(W * 0.2, H + 40, 260, Math.PI, 0);
+            ctx.arc(W * 0.8, H + 40, 300, Math.PI, 0);
+            ctx.fill();
+
+            ctx.fillStyle = "#16a34a";
+            ctx.fillRect(0, H - 36, W, 36);
+          }
+          requestAnimationFrame(drawBg);
+        }
+        drawBg();
+      }
+    };
+
+    // Initialize Everything on Window Load
+    window.onload = function () {
+      SpriteAnimator.initAllSheets();
+      CharacterSelectUI.init();
+      UI.initStartBgCanvas();
+      LevelEngine.initCanvas();
+    };
+  </script>
+</body>
+</html>
